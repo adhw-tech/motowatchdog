@@ -1,1 +1,77 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cuc2hpenVrdQoKaW1wb3J0IGFuZHJvaWQuY29udGVudC5wbS5QYWNrYWdlTWFuYWdlcgppbXBvcnQgcmlra2Euc2hpenVrdS5TaGl6dWt1CgovKioKICogQWtzZXMgU2hpenVrdSAoaXppbiB0aW5na2F0IEFEQiwgdGFucGEgcm9vdCkuCiAqCiAqIFRBSEFQIEEg4oCUIEhBTllBIEJBQ0EuIFBlcmludGFoIHlhbmcgZGlwYWthaToKICogIC0gcGlkb2YgY29tLmdvb2dsZS5hbmRyb2lkLnByb3ZpZGVycy5tZWRpYS5tb2R1bGUgKGNhcmkgUElEKQogKiAgLSBjYXQgL3Byb2MvPHBpZD4vc3RhdCAoYmFjYSBDUFUgdGltZSkKICogVElEQUsgYWRhIGZvcmNlLXN0b3AgZGkgVGFoYXAgQS4gSXR1IFRhaGFwIEIuCiAqLwpvYmplY3QgU2hpenVrdU1hbmFnZXIgewoKICAgIGNvbnN0IHZhbCBUQVJHRVRfUEFDS0FHRSA9ICJjb20uZ29vZ2xlLmFuZHJvaWQucHJvdmlkZXJzLm1lZGlhLm1vZHVsZSIKCiAgICBmdW4gaXNSdW5uaW5nKCk6IEJvb2xlYW4gewogICAgICAgIHJldHVybiB0cnkgewogICAgICAgICAgICBTaGl6dWt1LnBpbmdCaW5kZXIoKQogICAgICAgIH0gY2F0Y2ggKGU6IEV4Y2VwdGlvbikgewogICAgICAgICAgICBmYWxzZQogICAgICAgIH0KICAgIH0KCiAgICBmdW4gaGFzUGVybWlzc2lvbigpOiBCb29sZWFuIHsKICAgICAgICByZXR1cm4gdHJ5IHsKICAgICAgICAgICAgU2hpenVrdS5jaGVja1NlbGZQZXJtaXNzaW9uKCkgPT0gUGFja2FnZU1hbmFnZXIuUEVSTUlTU0lPTl9HUkFOVEVECiAgICAgICAgfSBjYXRjaCAoZTogRXhjZXB0aW9uKSB7CiAgICAgICAgICAgIGZhbHNlCiAgICAgICAgfQogICAgfQoKICAgIGZ1biByZXF1ZXN0UGVybWlzc2lvbihyZXF1ZXN0Q29kZTogSW50KSB7CiAgICAgICAgdHJ5IHsKICAgICAgICAgICAgU2hpenVrdS5yZXF1ZXN0UGVybWlzc2lvbihyZXF1ZXN0Q29kZSkKICAgICAgICB9IGNhdGNoIChlOiBFeGNlcHRpb24pIHsKICAgICAgICAgICAgLy8gU2hpenVrdSBiZWx1bSBqYWxhbiDigJQgcGVtYW5nZ2lsIG1lbmFtcGlsa2FuIGthcnR1IFNISVpVS1UgTUFUSS4KICAgICAgICB9CiAgICB9CgogICAgLyoqIEphbGFua2FuIHNhdHUgcGVyaW50YWggc2hlbGwgbGV3YXQgU2hpenVrdSwga2VtYmFsaWthbiBzdGRvdXQgKGF0YXUgbnVsbCBrYWxhdSBnYWdhbCkuICovCiAgICBmdW4gcnVuU2hlbGwoY29tbWFuZDogU3RyaW5nKTogU3RyaW5nPyB7CiAgICAgICAgaWYgKCFpc1J1bm5pbmcoKSB8fCAhaGFzUGVybWlzc2lvbigpKSByZXR1cm4gbnVsbAogICAgICAgIHJldHVybiB0cnkgewogICAgICAgICAgICB2YWwgcHJvY2VzcyA9IFNoaXp1a3UubmV3UHJvY2VzcyhhcnJheU9mKCJzaCIsICItYyIsIGNvbW1hbmQpLCBudWxsLCBudWxsKQogICAgICAgICAgICAgICAgPzogcmV0dXJuIG51bGwKICAgICAgICAgICAgdmFsIG91dHB1dCA9IHByb2Nlc3MuaW5wdXRTdHJlYW0uYnVmZmVyZWRSZWFkZXIoKS51c2UgeyBpdC5yZWFkVGV4dCgpIH0KICAgICAgICAgICAgcHJvY2Vzcy53YWl0Rm9yKCkKICAgICAgICAgICAgb3V0cHV0CiAgICAgICAgfSBjYXRjaCAoZTogRXhjZXB0aW9uKSB7CiAgICAgICAgICAgIG51bGwKICAgICAgICB9CiAgICB9CgogICAgLyoqIFBJRCBwcm9zZXMgTWVkaWFQcm92aWRlciwgYXRhdSBudWxsIGthbGF1IHRpZGFrIGRpdGVtdWthbiAvIFNoaXp1a3UgbWF0aS4gKi8KICAgIGZ1biBmaW5kTWVkaWFQcm92aWRlclBpZCgpOiBJbnQ/IHsKICAgICAgICB2YWwgb3V0ID0gcnVuU2hlbGwoInBpZG9mICRUQVJHRVRfUEFDS0FHRSIpID86IHJldHVybiBudWxsCiAgICAgICAgcmV0dXJuIG91dC50cmltKCkuc3BsaXQoIlxccysiLnRvUmVnZXgoKSkuZmlyc3RPck51bGwoKT8udG9JbnRPck51bGwoKQogICAgfQoKICAgIC8qKgogICAgICogQmFjYSBDUFUgdGltZSBwcm9zZXMgZGFyaSAvcHJvYy88cGlkPi9zdGF0LgogICAgICogS2VtYmFsaWthbiAodXRpbWUsIHN0aW1lKSBkYWxhbSBzYXR1YW4gdGljayAoMTAwIHRpY2sgPSAxIGRldGlrIENQVSkuCiAgICAgKi8KICAgIGZ1biByZWFkUHJvY1N0YXQocGlkOiBJbnQpOiBQYWlyPExvbmcsIExvbmc+PyB7CiAgICAgICAgdmFsIG91dCA9IHJ1blNoZWxsKCJjYXQgL3Byb2MvJHBpZC9zdGF0IikgPzogcmV0dXJuIG51bGwKICAgICAgICAvLyBGb3JtYXQ6IHBpZCAoY29tbSkgc3RhdGUgcHBpZCAuLi4gdXRpbWUoMTQpIHN0aW1lKDE1KSAuLi4KICAgICAgICAvLyBjb21tIGJpc2EgbWVuZ2FuZHVuZyBzcGFzaSwgamFkaSBwb3Rvbmcgc2V0ZWxhaCBrdXJ1bmcgdHV0dXAgdGVyYWtoaXIuCiAgICAgICAgdmFsIGFmdGVyUGFyZW4gPSBvdXQuc3Vic3RyaW5nQWZ0ZXJMYXN0KCIpIikudHJpbSgpCiAgICAgICAgdmFsIHBhcnRzID0gYWZ0ZXJQYXJlbi5zcGxpdCgiXFxzKyIudG9SZWdleCgpKQogICAgICAgIC8vIHBhcnRzWzBdID0gc3RhdGUgKGZpZWxkIDMpOyB1dGltZSBmaWVsZCAxNCAtPiBpbmRleCAxMTsgc3RpbWUgZmllbGQgMTUgLT4gaW5kZXggMTIuCiAgICAgICAgdmFsIHV0aW1lID0gcGFydHMuZ2V0T3JOdWxsKDExKT8udG9Mb25nT3JOdWxsKCkgPzogcmV0dXJuIG51bGwKICAgICAgICB2YWwgc3RpbWUgPSBwYXJ0cy5nZXRPck51bGwoMTIpPy50b0xvbmdPck51bGwoKSA/OiByZXR1cm4gbnVsbAogICAgICAgIHJldHVybiB1dGltZSB0byBzdGltZQogICAgfQp9Cg==
+package com.adit.motowatchdog.shizuku
+
+import android.content.pm.PackageManager
+import rikka.shizuku.Shizuku
+
+/**
+ * Akses Shizuku (izin tingkat ADB, tanpa root).
+ *
+ * TAHAP A — HANYA BACA. Perintah yang dipakai:
+ *  - pidof com.google.android.providers.media.module (cari PID)
+ *  - cat /proc/<pid>/stat (baca CPU time)
+ * TIDAK ada force-stop di Tahap A. Itu Tahap B.
+ */
+object ShizukuManager {
+
+    const val TARGET_PACKAGE = "com.google.android.providers.media.module"
+
+    fun isRunning(): Boolean {
+        return try {
+            Shizuku.pingBinder()
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun hasPermission(): Boolean {
+        return try {
+            Shizuku.checkSelfPermission() == PackageManager.PERMISSION_GRANTED
+        } catch (e: Exception) {
+            false
+        }
+    }
+
+    fun requestPermission(requestCode: Int) {
+        try {
+            Shizuku.requestPermission(requestCode)
+        } catch (e: Exception) {
+            // Shizuku belum jalan — pemanggil menampilkan kartu SHIZUKU MATI.
+        }
+    }
+
+    /** Jalankan satu perintah shell lewat Shizuku, kembalikan stdout (atau null kalau gagal). */
+    fun runShell(command: String): String? {
+        if (!isRunning() || !hasPermission()) return null
+        return try {
+            val process = Shizuku.newProcess(arrayOf("sh", "-c", command), null, null)
+                ?: return null
+            val output = process.inputStream.bufferedReader().use { it.readText() }
+            process.waitFor()
+            output
+        } catch (e: Exception) {
+            null
+        }
+    }
+
+    /** PID proses MediaProvider, atau null kalau tidak ditemukan / Shizuku mati. */
+    fun findMediaProviderPid(): Int? {
+        val out = runShell("pidof $TARGET_PACKAGE") ?: return null
+        return out.trim().split("\\s+".toRegex()).firstOrNull()?.toIntOrNull()
+    }
+
+    /**
+     * Baca CPU time proses dari /proc/<pid>/stat.
+     * Kembalikan (utime, stime) dalam satuan tick (100 tick = 1 detik CPU).
+     */
+    fun readProcStat(pid: Int): Pair<Long, Long>? {
+        val out = runShell("cat /proc/$pid/stat") ?: return null
+        // Format: pid (comm) state ppid ... utime(14) stime(15) ...
+        // comm bisa mengandung spasi, jadi potong setelah kurung tutup terakhir.
+        val afterParen = out.substringAfterLast(")").trim()
+        val parts = afterParen.split("\\s+".toRegex())
+        // parts[0] = state (field 3); utime field 14 -> index 11; stime field 15 -> index 12.
+        val utime = parts.getOrNull(11)?.toLongOrNull() ?: return null
+        val stime = parts.getOrNull(12)?.toLongOrNull() ?: return null
+        return utime to stime
+    }
+}
