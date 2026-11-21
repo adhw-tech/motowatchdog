@@ -1,1 +1,102 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cKCmltcG9ydCBhbmRyb2lkLk1hbmlmZXN0CmltcG9ydCBhbmRyb2lkLmNvbnRlbnQucG0uUGFja2FnZU1hbmFnZXIKaW1wb3J0IGFuZHJvaWQub3MuQnVpbGQKaW1wb3J0IGFuZHJvaWQub3MuQnVuZGxlCmltcG9ydCBhbmRyb2lkeC5hY3Rpdml0eS5Db21wb25lbnRBY3Rpdml0eQppbXBvcnQgYW5kcm9pZHguYWN0aXZpdHkuY29tcG9zZS5zZXRDb250ZW50CmltcG9ydCBhbmRyb2lkeC5hY3Rpdml0eS5yZXN1bHQuY29udHJhY3QuQWN0aXZpdHlSZXN1bHRDb250cmFjdHMKaW1wb3J0IGFuZHJvaWR4LmFjdGl2aXR5LnZpZXdNb2RlbHMKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UucnVudGltZS5jb2xsZWN0QXNTdGF0ZQppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5ydW50aW1lLmdldFZhbHVlCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnJ1bnRpbWUubXV0YWJsZVN0YXRlT2YKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UucnVudGltZS5yZW1lbWJlcgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5ydW50aW1lLnNldFZhbHVlCmltcG9ydCBhbmRyb2lkeC5jb3JlLmNvbnRlbnQuQ29udGV4dENvbXBhdAppbXBvcnQgYW5kcm9pZHgubGlmZWN5Y2xlLmxpZmVjeWNsZVNjb3BlCmltcG9ydCBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cuc2VydmljZS5XYXRjaGRvZ1NlcnZpY2UKaW1wb3J0IGNvbS5hZGl0Lm1vdG93YXRjaGRvZy51aS5IaXN0b3J5U2NyZWVuCmltcG9ydCBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cudWkuTWFpblNjcmVlbgppbXBvcnQgY29tLmFkaXQubW90b3dhdGNoZG9nLnVpLk1vdG9XYXRjaGRvZ1RoZW1lCmltcG9ydCBrb3RsaW54LmNvcm91dGluZXMuZmxvdy5maXJzdAppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmxhdW5jaAppbXBvcnQgcmlra2Euc2hpenVrdS5TaGl6dWt1CgpjbGFzcyBNYWluQWN0aXZpdHkgOiBDb21wb25lbnRBY3Rpdml0eSgpIHsKCiAgICBwcml2YXRlIHZhbCB2aWV3TW9kZWw6IE1haW5WaWV3TW9kZWwgYnkgdmlld01vZGVscygpCgogICAgcHJpdmF0ZSB2YWwgcGVybWlzc2lvbkxpc3RlbmVyID0KICAgICAgICBTaGl6dWt1Lk9uUmVxdWVzdFBlcm1pc3Npb25SZXN1bHRMaXN0ZW5lciB7IF8sIF8gLT4KICAgICAgICAgICAgdmlld01vZGVsLnJlZnJlc2hTaGl6dWt1KCkKICAgICAgICB9CgogICAgcHJpdmF0ZSB2YWwgbm90aWZpY2F0aW9uUGVybWlzc2lvbkxhdW5jaGVyID0gcmVnaXN0ZXJGb3JBY3Rpdml0eVJlc3VsdCgKICAgICAgICBBY3Rpdml0eVJlc3VsdENvbnRyYWN0cy5SZXF1ZXN0UGVybWlzc2lvbigpCiAgICApIHsgc3RhcnRHdWFyZElmRW5hYmxlZCgpIH0KCiAgICBvdmVycmlkZSBmdW4gb25DcmVhdGUoc2F2ZWRJbnN0YW5jZVN0YXRlOiBCdW5kbGU/KSB7CiAgICAgICAgc3VwZXIub25DcmVhdGUoc2F2ZWRJbnN0YW5jZVN0YXRlKQogICAgICAgIFNoaXp1a3UuYWRkUmVxdWVzdFBlcm1pc3Npb25SZXN1bHRMaXN0ZW5lcihwZXJtaXNzaW9uTGlzdGVuZXIpCiAgICAgICAgdmlld01vZGVsLnJlZnJlc2hTaGl6dWt1KCkKICAgICAgICByZXF1ZXN0Tm90aWZpY2F0aW9uUGVybWlzc2lvbklmTmVlZGVkKCkKICAgICAgICBzZXRDb250ZW50IHsKICAgICAgICAgICAgTW90b1dhdGNoZG9nVGhlbWUgewogICAgICAgICAgICAgICAgdmFsIHN0YXR1cyBieSB2aWV3TW9kZWwuc3RhdHVzLmNvbGxlY3RBc1N0YXRlKCkKICAgICAgICAgICAgICAgIHZhbCBoaXN0b3J5IGJ5IHZpZXdNb2RlbC5oaXN0b3J5LmNvbGxlY3RBc1N0YXRlKCkKICAgICAgICAgICAgICAgIHZhbCBndWFyZEVuYWJsZWQgYnkgdmlld01vZGVsLmd1YXJkRW5hYmxlZC5jb2xsZWN0QXNTdGF0ZSgpCiAgICAgICAgICAgICAgICB2YXIgc2hvd0hpc3RvcnkgYnkgcmVtZW1iZXIgeyBtdXRhYmxlU3RhdGVPZihmYWxzZSkgfQoKICAgICAgICAgICAgICAgIGlmIChzaG93SGlzdG9yeSkgewogICAgICAgICAgICAgICAgICAgIEhpc3RvcnlTY3JlZW4oCiAgICAgICAgICAgICAgICAgICAgICAgIGhpc3RvcnkgPSBoaXN0b3J5LAogICAgICAgICAgICAgICAgICAgICAgICBvbkJhY2sgPSB7IHNob3dIaXN0b3J5ID0gZmFsc2UgfQogICAgICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgIH0gZWxzZSB7CiAgICAgICAgICAgICAgICAgICAgTWFpblNjcmVlbigKICAgICAgICAgICAgICAgICAgICAgICAgc3RhdHVzID0gc3RhdHVzLAogICAgICAgICAgICAgICAgICAgICAgICBoaXN0b3J5ID0gaGlzdG9yeSwKICAgICAgICAgICAgICAgICAgICAgICAgZ3VhcmRFbmFibGVkID0gZ3VhcmRFbmFibGVkLAogICAgICAgICAgICAgICAgICAgICAgICBvblRvZ2dsZUd1YXJkID0geyB2aWV3TW9kZWwuc2V0R3VhcmQoaXQpIH0sCiAgICAgICAgICAgICAgICAgICAgICAgIG9uQWN0aXZhdGVTaGl6dWt1ID0geyB2aWV3TW9kZWwucmVxdWVzdFNoaXp1a3VQZXJtaXNzaW9uKCkgfSwKICAgICAgICAgICAgICAgICAgICAgICAgb25PcGVuTWVkaWFTZXR0aW5ncyA9IHsgdmlld01vZGVsLm9wZW5NZWRpYVN0b3JhZ2VTZXR0aW5ncygpIH0sCiAgICAgICAgICAgICAgICAgICAgICAgIG9uU2hvd0hpc3RvcnkgPSB7IHNob3dIaXN0b3J5ID0gdHJ1ZSB9CiAgICAgICAgICAgICAgICAgICAgKQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIG92ZXJyaWRlIGZ1biBvblJlc3VtZSgpIHsKICAgICAgICBzdXBlci5vblJlc3VtZSgpCiAgICAgICAgdmlld01vZGVsLnJlZnJlc2hTaGl6dWt1KCkKICAgIH0KCiAgICBvdmVycmlkZSBmdW4gb25EZXN0cm95KCkgewogICAgICAgIFNoaXp1a3UucmVtb3ZlUmVxdWVzdFBlcm1pc3Npb25SZXN1bHRMaXN0ZW5lcihwZXJtaXNzaW9uTGlzdGVuZXIpCiAgICAgICAgc3VwZXIub25EZXN0cm95KCkKICAgIH0KCiAgICBwcml2YXRlIGZ1biByZXF1ZXN0Tm90aWZpY2F0aW9uUGVybWlzc2lvbklmTmVlZGVkKCkgewogICAgICAgIGlmIChCdWlsZC5WRVJTSU9OLlNES19JTlQgPj0gQnVpbGQuVkVSU0lPTl9DT0RFUy5USVJBTUlTVSAmJgogICAgICAgICAgICBDb250ZXh0Q29tcGF0LmNoZWNrU2VsZlBlcm1pc3Npb24odGhpcywgTWFuaWZlc3QucGVybWlzc2lvbi5QT1NUX05PVElGSUNBVElPTlMpCiAgICAgICAgICAgICAgICAhPSBQYWNrYWdlTWFuYWdlci5QRVJNSVNTSU9OX0dSQU5URUQKICAgICAgICApIHsKICAgICAgICAgICAgbm90aWZpY2F0aW9uUGVybWlzc2lvbkxhdW5jaGVyLmxhdW5jaChNYW5pZmVzdC5wZXJtaXNzaW9uLlBPU1RfTk9USUZJQ0FUSU9OUykKICAgICAgICB9IGVsc2UgewogICAgICAgICAgICBzdGFydEd1YXJkSWZFbmFibGVkKCkKICAgICAgICB9CiAgICB9CgogICAgcHJpdmF0ZSBmdW4gc3RhcnRHdWFyZElmRW5hYmxlZCgpIHsKICAgICAgICB2aWV3TW9kZWwucmVmcmVzaFNoaXp1a3UoKQogICAgICAgIC8vIEthbGF1IHNha2xhciBQZW5qYWdhIG1hc2loIGFrdGlmLCBqYWxhbmthbiBzZXJ2aWNlIHNhYXQgYXBsaWthc2kgZGlidWthLgogICAgICAgIGxpZmVjeWNsZVNjb3BlLmxhdW5jaCB7CiAgICAgICAgICAgIGlmICh2aWV3TW9kZWwuZ3VhcmRFbmFibGVkLmZpcnN0KCkpIHsKICAgICAgICAgICAgICAgIHZhbCBpbnRlbnQgPSBhbmRyb2lkLmNvbnRlbnQuSW50ZW50KHRoaXNATWFpbkFjdGl2aXR5LCBXYXRjaGRvZ1NlcnZpY2U6OmNsYXNzLmphdmEpCiAgICAgICAgICAgICAgICBDb250ZXh0Q29tcGF0LnN0YXJ0Rm9yZWdyb3VuZFNlcnZpY2UodGhpc0BNYWluQWN0aXZpdHksIGludGVudCkKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQo=
+package com.adit.motowatchdog
+
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import android.os.Bundle
+import androidx.activity.ComponentActivity
+import androidx.activity.compose.setContent
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.activity.viewModels
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.lifecycleScope
+import com.adit.motowatchdog.service.WatchdogService
+import com.adit.motowatchdog.ui.HistoryScreen
+import com.adit.motowatchdog.ui.MainScreen
+import com.adit.motowatchdog.ui.MotoWatchdogTheme
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import rikka.shizuku.Shizuku
+
+class MainActivity : ComponentActivity() {
+
+    private val viewModel: MainViewModel by viewModels()
+
+    private val permissionListener =
+        Shizuku.OnRequestPermissionResultListener { _, _ ->
+            viewModel.refreshShizuku()
+        }
+
+    private val notificationPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestPermission()
+    ) { startGuardIfEnabled() }
+
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        Shizuku.addRequestPermissionResultListener(permissionListener)
+        viewModel.refreshShizuku()
+        requestNotificationPermissionIfNeeded()
+        setContent {
+            MotoWatchdogTheme {
+                val status by viewModel.status.collectAsState()
+                val history by viewModel.history.collectAsState()
+                val guardEnabled by viewModel.guardEnabled.collectAsState()
+                var showHistory by remember { mutableStateOf(false) }
+
+                if (showHistory) {
+                    HistoryScreen(
+                        history = history,
+                        onBack = { showHistory = false }
+                    )
+                } else {
+                    MainScreen(
+                        status = status,
+                        history = history,
+                        guardEnabled = guardEnabled,
+                        onToggleGuard = { viewModel.setGuard(it) },
+                        onActivateShizuku = { viewModel.requestShizukuPermission() },
+                        onOpenMediaSettings = { viewModel.openMediaStorageSettings() },
+                        onShowHistory = { showHistory = true }
+                    )
+                }
+            }
+        }
+    }
+
+    override fun onResume() {
+        super.onResume()
+        viewModel.refreshShizuku()
+    }
+
+    override fun onDestroy() {
+        Shizuku.removeRequestPermissionResultListener(permissionListener)
+        super.onDestroy()
+    }
+
+    private fun requestNotificationPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED
+        ) {
+            notificationPermissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+        } else {
+            startGuardIfEnabled()
+        }
+    }
+
+    private fun startGuardIfEnabled() {
+        viewModel.refreshShizuku()
+        // Kalau saklar Penjaga masih aktif, jalankan service saat aplikasi dibuka.
+        lifecycleScope.launch {
+            if (viewModel.guardEnabled.first()) {
+                val intent = android.content.Intent(this@MainActivity, WatchdogService::class.java)
+                ContextCompat.startForegroundService(this@MainActivity, intent)
+            }
+        }
+    }
+}
