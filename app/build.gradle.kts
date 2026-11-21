@@ -1,1 +1,76 @@
-cGx1Z2lucyB7CiAgICBpZCgiY29tLmFuZHJvaWQuYXBwbGljYXRpb24iKQogICAgaWQoIm9yZy5qZXRicmFpbnMua290bGluLmFuZHJvaWQiKQogICAgaWQoIm9yZy5qZXRicmFpbnMua290bGluLmthcHQiKQp9CgphbmRyb2lkIHsKICAgIG5hbWVzcGFjZSA9ICJjb20uYWRpdC5tb3Rvd2F0Y2hkb2ciCiAgICBjb21waWxlU2RrID0gMzQKCiAgICBkZWZhdWx0Q29uZmlnIHsKICAgICAgICBhcHBsaWNhdGlvbklkID0gImNvbS5hZGl0Lm1vdG93YXRjaGRvZyIKICAgICAgICBtaW5TZGsgPSAyNgogICAgICAgIHRhcmdldFNkayA9IDM0CiAgICAgICAgdmVyc2lvbkNvZGUgPSAxCiAgICAgICAgdmVyc2lvbk5hbWUgPSAiMS4wLXRhaGFwQSIKICAgIH0KCiAgICBidWlsZFR5cGVzIHsKICAgICAgICByZWxlYXNlIHsKICAgICAgICAgICAgaXNNaW5pZnlFbmFibGVkID0gZmFsc2UKICAgICAgICAgICAgcHJvZ3VhcmRGaWxlcygKICAgICAgICAgICAgICAgIGdldERlZmF1bHRQcm9ndWFyZEZpbGUoInByb2d1YXJkLWFuZHJvaWQtb3B0aW1pemUudHh0IiksCiAgICAgICAgICAgICAgICAicHJvZ3VhcmQtcnVsZXMucHJvIgogICAgICAgICAgICApCiAgICAgICAgfQogICAgfQogICAgY29tcGlsZU9wdGlvbnMgewogICAgICAgIHNvdXJjZUNvbXBhdGliaWxpdHkgPSBKYXZhVmVyc2lvbi5WRVJTSU9OXzFfOAogICAgICAgIHRhcmdldENvbXBhdGliaWxpdHkgPSBKYXZhVmVyc2lvbi5WRVJTSU9OXzFfOAogICAgfQogICAga290bGluT3B0aW9ucyB7CiAgICAgICAganZtVGFyZ2V0ID0gIjEuOCIKICAgIH0KICAgIGJ1aWxkRmVhdHVyZXMgewogICAgICAgIGNvbXBvc2UgPSB0cnVlCiAgICB9CiAgICBjb21wb3NlT3B0aW9ucyB7CiAgICAgICAgLy8gUGFzYW5nYW4gdGVyYnVrdGkgamFsYW4gKEplcm5paCwgRWRpdG9yS3UsIERva3VtZW50YXNpKToKICAgICAgICAvLyBLb3RsaW4gMS45LjI0ICsgQ29tcG9zZSBjb21waWxlciAxLjUuMTQuIEphbmdhbiB1YmFoIHNhbGFoIHNhdHUgc2FqYS4KICAgICAgICBrb3RsaW5Db21waWxlckV4dGVuc2lvblZlcnNpb24gPSAiMS41LjE0IgogICAgfQogICAgcGFja2FnaW5nIHsKICAgICAgICByZXNvdXJjZXMgewogICAgICAgICAgICBleGNsdWRlcyArPSAiL01FVEEtSU5GL3tBTDIuMCxMR1BMMi4xfSIKICAgICAgICB9CiAgICB9Cn0KCmRlcGVuZGVuY2llcyB7CiAgICB2YWwgY29tcG9zZUJvbSA9IHBsYXRmb3JtKCJhbmRyb2lkeC5jb21wb3NlOmNvbXBvc2UtYm9tOjIwMjQuMDYuMDAiKQogICAgaW1wbGVtZW50YXRpb24oY29tcG9zZUJvbSkKICAgIGFuZHJvaWRUZXN0SW1wbGVtZW50YXRpb24oY29tcG9zZUJvbSkKCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguY29yZTpjb3JlLWt0eDoxLjEzLjEiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmxpZmVjeWNsZTpsaWZlY3ljbGUtcnVudGltZS1rdHg6Mi44LjMiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmxpZmVjeWNsZTpsaWZlY3ljbGUtdmlld21vZGVsLWNvbXBvc2U6Mi44LjMiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmFjdGl2aXR5OmFjdGl2aXR5LWNvbXBvc2U6MS45LjAiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmNvbXBvc2UudWk6dWkiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmNvbXBvc2UudWk6dWktZ3JhcGhpY3MiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmNvbXBvc2UudWk6dWktdG9vbGluZy1wcmV2aWV3IikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsMzptYXRlcmlhbDMiKQogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LmNvbXBvc2UubWF0ZXJpYWw6bWF0ZXJpYWwtaWNvbnMtZXh0ZW5kZWQiKQogICAgLy8gV2FqaWI6IHRlbWEgbWVtYWthaSBwYXJlbnQgVGhlbWUuTWF0ZXJpYWxDb21wb25lbnRzLkRheU5pZ2h0Lk5vQWN0aW9uQmFyCiAgICBpbXBsZW1lbnRhdGlvbigiY29tLmdvb2dsZS5hbmRyb2lkLm1hdGVyaWFsOm1hdGVyaWFsOjEuMTIuMCIpCiAgICAvLyBEYXRhU3RvcmUgUHJlZmVyZW5jZXM6IHNpbXBhbiBzYWtsYXIgUGVuamFnYSBBa3RpZi9NYXRpCiAgICBpbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguZGF0YXN0b3JlOmRhdGFzdG9yZS1wcmVmZXJlbmNlczoxLjEuMSIpCiAgICAvLyBSb29tOiByaXdheWF0IGtlamFkaWFuICh0YWJlbCBldmVudHMpLCBzZW11YSBsb2thbCBkaSBIUAogICAgaW1wbGVtZW50YXRpb24oImFuZHJvaWR4LnJvb206cm9vbS1ydW50aW1lOjIuNi4xIikKICAgIGltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5yb29tOnJvb20ta3R4OjIuNi4xIikKICAgIGthcHQoImFuZHJvaWR4LnJvb206cm9vbS1jb21waWxlcjoyLjYuMSIpCiAgICAvLyBTaGl6dWt1IEFQSTogcGVyaW50YWggc2hlbGwgdGluZ2thdCBBREIgdGFucGEgcm9vdCAoVGFoYXAgQSBoYW55YSBCQUNBOiBwaWRvZiArIC9wcm9jLzxwaWQ+L3N0YXQpCiAgICBpbXBsZW1lbnRhdGlvbigiZGV2LnJpa2thLnNoaXp1a3U6YXBpOjEzLjEuNSIpCiAgICBkZWJ1Z0ltcGxlbWVudGF0aW9uKCJhbmRyb2lkeC5jb21wb3NlLnVpOnVpLXRvb2xpbmciKQogICAgZGVidWdJbXBsZW1lbnRhdGlvbigiYW5kcm9pZHguY29tcG9zZS51aTp1aS10ZXN0LW1hbmlmZXN0IikKfQo=
+plugins {
+    id("com.android.application")
+    id("org.jetbrains.kotlin.android")
+    id("org.jetbrains.kotlin.kapt")
+}
+
+android {
+    namespace = "com.adit.motowatchdog"
+    compileSdk = 34
+
+    defaultConfig {
+        applicationId = "com.adit.motowatchdog"
+        minSdk = 26
+        targetSdk = 34
+        versionCode = 1
+        versionName = "1.0-tahapA"
+    }
+
+    buildTypes {
+        release {
+            isMinifyEnabled = false
+            proguardFiles(
+                getDefaultProguardFile("proguard-android-optimize.txt"),
+                "proguard-rules.pro"
+            )
+        }
+    }
+    compileOptions {
+        sourceCompatibility = JavaVersion.VERSION_1_8
+        targetCompatibility = JavaVersion.VERSION_1_8
+    }
+    kotlinOptions {
+        jvmTarget = "1.8"
+    }
+    buildFeatures {
+        compose = true
+    }
+    composeOptions {
+        // Pasangan terbukti jalan (Jernih, EditorKu, Dokumentasi):
+        // Kotlin 1.9.24 + Compose compiler 1.5.14. Jangan ubah salah satu saja.
+        kotlinCompilerExtensionVersion = "1.5.14"
+    }
+    packaging {
+        resources {
+            excludes += "/META-INF/{AL2.0,LGPL2.1}"
+        }
+    }
+}
+
+dependencies {
+    val composeBom = platform("androidx.compose:compose-bom:2024.06.00")
+    implementation(composeBom)
+    androidTestImplementation(composeBom)
+
+    implementation("androidx.core:core-ktx:1.13.1")
+    implementation("androidx.lifecycle:lifecycle-runtime-ktx:2.8.3")
+    implementation("androidx.lifecycle:lifecycle-viewmodel-compose:2.8.3")
+    implementation("androidx.activity:activity-compose:1.9.0")
+    implementation("androidx.compose.ui:ui")
+    implementation("androidx.compose.ui:ui-graphics")
+    implementation("androidx.compose.ui:ui-tooling-preview")
+    implementation("androidx.compose.material3:material3")
+    implementation("androidx.compose.material:material-icons-extended")
+    // Wajib: tema memakai parent Theme.MaterialComponents.DayNight.NoActionBar
+    implementation("com.google.android.material:material:1.12.0")
+    // DataStore Preferences: simpan saklar Penjaga Aktif/Mati
+    implementation("androidx.datastore:datastore-preferences:1.1.1")
+    // Room: riwayat kejadian (tabel events), semua lokal di HP
+    implementation("androidx.room:room-runtime:2.6.1")
+    implementation("androidx.room:room-ktx:2.6.1")
+    kapt("androidx.room:room-compiler:2.6.1")
+    // Shizuku API: perintah shell tingkat ADB tanpa root (Tahap A hanya BACA: pidof + /proc/<pid>/stat)
+    implementation("dev.rikka.shizuku:api:13.1.5")
+    debugImplementation("androidx.compose.ui:ui-tooling")
+    debugImplementation("androidx.compose.ui:ui-test-manifest")
+}
