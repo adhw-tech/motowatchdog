@@ -94,7 +94,7 @@ fun MainScreen(
         Column(modifier = Modifier.padding(16.dp)) {
             // Kartu status besar
             when {
-                !status.shizukuRunning -> {
+                !status.shizukuRunning || !status.shizukuGranted -> {
                     StatusCard(
                         background = WarnBackground,
                         textColor = WarnText,
