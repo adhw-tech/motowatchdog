@@ -21,6 +21,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
@@ -241,7 +242,7 @@ class BootReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
         val enabled = runBlocking {
-            kotlinx.coroutines.flow.first(SettingsStore.guardEnabledFlow(context))
+            SettingsStore.guardEnabledFlow(context).first()
         }
         if (enabled) {
             val serviceIntent = Intent(context, WatchdogService::class.java)
