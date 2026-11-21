@@ -1,1 +1,251 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cuc2VydmljZQoKaW1wb3J0IGFuZHJvaWQuYXBwLk5vdGlmaWNhdGlvbgppbXBvcnQgYW5kcm9pZC5hcHAuTm90aWZpY2F0aW9uQ2hhbm5lbAppbXBvcnQgYW5kcm9pZC5hcHAuTm90aWZpY2F0aW9uTWFuYWdlcgppbXBvcnQgYW5kcm9pZC5hcHAuUGVuZGluZ0ludGVudAppbXBvcnQgYW5kcm9pZC5hcHAuU2VydmljZQppbXBvcnQgYW5kcm9pZC5jb250ZW50LkJyb2FkY2FzdFJlY2VpdmVyCmltcG9ydCBhbmRyb2lkLmNvbnRlbnQuQ29udGV4dAppbXBvcnQgYW5kcm9pZC5jb250ZW50LkludGVudAppbXBvcnQgYW5kcm9pZC5jb250ZW50LkludGVudEZpbHRlcgppbXBvcnQgYW5kcm9pZC5vcy5CYXR0ZXJ5TWFuYWdlcgppbXBvcnQgYW5kcm9pZC5vcy5JQmluZGVyCmltcG9ydCBhbmRyb2lkeC5jb3JlLmFwcC5Ob3RpZmljYXRpb25Db21wYXQKaW1wb3J0IGNvbS5hZGl0Lm1vdG93YXRjaGRvZy5NYWluQWN0aXZpdHkKaW1wb3J0IGNvbS5hZGl0Lm1vdG93YXRjaGRvZy5kYXRhLlNldHRpbmdzU3RvcmUKaW1wb3J0IGNvbS5hZGl0Lm1vdG93YXRjaGRvZy5kYXRhLldhdGNoUmVwb3NpdG9yeQppbXBvcnQgY29tLmFkaXQubW90b3dhdGNoZG9nLnNoaXp1a3UuU2hpenVrdU1hbmFnZXIKaW1wb3J0IGtvdGxpbnguY29yb3V0aW5lcy5Db3JvdXRpbmVTY29wZQppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLkRpc3BhdGNoZXJzCmltcG9ydCBrb3RsaW54LmNvcm91dGluZXMuU3VwZXJ2aXNvckpvYgppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmNhbmNlbAppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmRlbGF5CmltcG9ydCBrb3RsaW54LmNvcm91dGluZXMuaXNBY3RpdmUKaW1wb3J0IGtvdGxpbnguY29yb3V0aW5lcy5sYXVuY2gKaW1wb3J0IGtvdGxpbnguY29yb3V0aW5lcy5ydW5CbG9ja2luZwoKLyoqCiAqIFBlbmphZ2EgbGF0YXIgYmVsYWthbmcgKGZvcmVncm91bmQgc2VydmljZSkuCiAqCiAqIENlayBzZXRpYXAgMzAgZGV0aWs6IHN1aHUgYmF0ZXJhaSArIENQVSBNZWRpYVByb3ZpZGVyIGxld2F0IFNoaXp1a3UgKGJhY2Egc2FqYSkuCiAqIFBlbWljdSBsb29wOiBDUFUgPiA4MCUgc2VsYW1hIDMgY2VrIGJlcnR1cnV0LXR1cnV0ICg+IDEgbWVuaXQpIERBTiBzdWh1ID4gMzjCsEMuCiAqIFRBSEFQIEE6IGthbGF1IHBlbWljdSB0ZXJwZW51aGksIGtpcmltIG5vdGlmaWthc2kgc2FqYSDigJQgVElEQUsgZm9yY2Utc3RvcC4KICovCmNsYXNzIFdhdGNoZG9nU2VydmljZSA6IFNlcnZpY2UoKSB7CgogICAgY29tcGFuaW9uIG9iamVjdCB7CiAgICAgICAgY29uc3QgdmFsIEFDVElPTl9TVE9QID0gImNvbS5hZGl0Lm1vdG93YXRjaGRvZy5TVE9QIgogICAgICAgIHByaXZhdGUgY29uc3QgdmFsIE5PVElGX0lEID0gMQogICAgICAgIHByaXZhdGUgY29uc3QgdmFsIEFMRVJUX05PVElGX0lEID0gMgogICAgICAgIHByaXZhdGUgY29uc3QgdmFsIENIQU5ORUxfU1RBVFVTID0gIndhdGNoZG9nX3N0YXR1cyIKICAgICAgICBwcml2YXRlIGNvbnN0IHZhbCBDSEFOTkVMX0FMRVJUID0gIndhdGNoZG9nX2FsZXJ0IgogICAgICAgIHByaXZhdGUgY29uc3QgdmFsIENIRUNLX0lOVEVSVkFMX01TID0gMzBfMDAwTAogICAgICAgIHByaXZhdGUgY29uc3QgdmFsIENQVV9USFJFU0hPTEQgPSA4MGYKICAgICAgICBwcml2YXRlIGNvbnN0IHZhbCBURU1QX1RIUkVTSE9MRCA9IDM4ZgogICAgICAgIC8qKiAzIGNlayBiZXJ0dXJ1dC10dXJ1dCBkaSBhdGFzIGFtYmFuZyA9IGxlYmloIGRhcmkgMSBtZW5pdC4gKi8KICAgICAgICBwcml2YXRlIGNvbnN0IHZhbCBISUdIX1NBTVBMRVNfTkVFREVEID0gMwogICAgfQoKICAgIHByaXZhdGUgdmFsIHNjb3BlID0gQ29yb3V0aW5lU2NvcGUoU3VwZXJ2aXNvckpvYigpICsgRGlzcGF0Y2hlcnMuSU8pCiAgICBwcml2YXRlIGxhdGVpbml0IHZhciByZXBvOiBXYXRjaFJlcG9zaXRvcnkKCiAgICBwcml2YXRlIHZhciBwcmV2VGlja3M6IExvbmc/ID0gbnVsbAogICAgcHJpdmF0ZSB2YXIgcHJldlRpbWVNczogTG9uZyA9IDBMCiAgICBwcml2YXRlIHZhciBoaWdoQ291bnQgPSAwCiAgICBwcml2YXRlIHZhciBsb29wQWN0aXZlID0gZmFsc2UKICAgIHByaXZhdGUgdmFyIHNoaXp1a3VEZWFkTG9nZ2VkID0gZmFsc2UKCiAgICBvdmVycmlkZSBmdW4gb25DcmVhdGUoKSB7CiAgICAgICAgc3VwZXIub25DcmVhdGUoKQogICAgICAgIHJlcG8gPSBXYXRjaFJlcG9zaXRvcnkuZ2V0KHRoaXMpCiAgICAgICAgY3JlYXRlQ2hhbm5lbHMoKQogICAgICAgIHN0YXJ0Rm9yZWdyb3VuZChOT1RJRl9JRCwgc3RhdHVzTm90aWZpY2F0aW9uKCJNb3RvV2F0Y2hkb2cgbWVuamFnYSBNZWRpYVByb3ZpZGVyIikpCiAgICAgICAgc2NvcGUubGF1bmNoIHsKICAgICAgICAgICAgd2hpbGUgKGlzQWN0aXZlKSB7CiAgICAgICAgICAgICAgICB0cnkgewogICAgICAgICAgICAgICAgICAgIGNoZWNrT25jZSgpCiAgICAgICAgICAgICAgICB9IGNhdGNoIChlOiBFeGNlcHRpb24pIHsKICAgICAgICAgICAgICAgICAgICAvLyBTYXR1IGNlayBnYWdhbCB0aWRhayBib2xlaCBtZW1hdGlrYW4gcGVuamFnYS4KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGRlbGF5KENIRUNLX0lOVEVSVkFMX01TKQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQoKICAgIG92ZXJyaWRlIGZ1biBvblN0YXJ0Q29tbWFuZChpbnRlbnQ6IEludGVudD8sIGZsYWdzOiBJbnQsIHN0YXJ0SWQ6IEludCk6IEludCB7CiAgICAgICAgaWYgKGludGVudD8uYWN0aW9uID09IEFDVElPTl9TVE9QKSB7CiAgICAgICAgICAgIHN0b3BTZWxmKCkKICAgICAgICAgICAgcmV0dXJuIFNUQVJUX05PVF9TVElDS1kKICAgICAgICB9CiAgICAgICAgcmV0dXJuIFNUQVJUX1NUSUNLWQogICAgfQoKICAgIG92ZXJyaWRlIGZ1biBvbkJpbmQoaW50ZW50OiBJbnRlbnQ/KTogSUJpbmRlcj8gPSBudWxsCgogICAgb3ZlcnJpZGUgZnVuIG9uRGVzdHJveSgpIHsKICAgICAgICBzY29wZS5jYW5jZWwoKQogICAgICAgIHN1cGVyLm9uRGVzdHJveSgpCiAgICB9CgogICAgcHJpdmF0ZSBmdW4gY3JlYXRlQ2hhbm5lbHMoKSB7CiAgICAgICAgdmFsIG1hbmFnZXIgPSBnZXRTeXN0ZW1TZXJ2aWNlKE5PVElGSUNBVElPTl9TRVJWSUNFKSBhcyBOb3RpZmljYXRpb25NYW5hZ2VyCiAgICAgICAgbWFuYWdlci5jcmVhdGVOb3RpZmljYXRpb25DaGFubmVsKAogICAgICAgICAgICBOb3RpZmljYXRpb25DaGFubmVsKAogICAgICAgICAgICAgICAgQ0hBTk5FTF9TVEFUVVMsICJTdGF0dXMgcGVuamFnYSIsIE5vdGlmaWNhdGlvbk1hbmFnZXIuSU1QT1JUQU5DRV9MT1cKICAgICAgICAgICAgKS5hcHBseSB7IGRlc2NyaXB0aW9uID0gIk5vdGlmaWthc2kgdGV0YXAgc2FhdCBwZW5qYWdhIGphbGFuIiB9CiAgICAgICAgKQogICAgICAgIG1hbmFnZXIuY3JlYXRlTm90aWZpY2F0aW9uQ2hhbm5lbCgKICAgICAgICAgICAgTm90aWZpY2F0aW9uQ2hhbm5lbCgKICAgICAgICAgICAgICAgIENIQU5ORUxfQUxFUlQsICJQZXJpbmdhdGFuIGxvb3AiLCBOb3RpZmljYXRpb25NYW5hZ2VyLklNUE9SVEFOQ0VfSElHSAogICAgICAgICAgICApLmFwcGx5IHsgZGVzY3JpcHRpb24gPSAiUGVyaW5nYXRhbiBzYWF0IE1lZGlhUHJvdmlkZXIgdGVyZGV0ZWtzaSBtdXRlciIgfQogICAgICAgICkKICAgIH0KCiAgICBwcml2YXRlIGZ1biBvcGVuQXBwSW50ZW50KCk6IFBlbmRpbmdJbnRlbnQgewogICAgICAgIHZhbCBpbnRlbnQgPSBJbnRlbnQodGhpcywgTWFpbkFjdGl2aXR5OjpjbGFzcy5qYXZhKQogICAgICAgIHJldHVybiBQZW5kaW5nSW50ZW50LmdldEFjdGl2aXR5KAogICAgICAgICAgICB0aGlzLCAwLCBpbnRlbnQsCiAgICAgICAgICAgIFBlbmRpbmdJbnRlbnQuRkxBR19VUERBVEVfQ1VSUkVOVCBvciBQZW5kaW5nSW50ZW50LkZMQUdfSU1NVVRBQkxFCiAgICAgICAgKQogICAgfQoKICAgIHByaXZhdGUgZnVuIHN0YXR1c05vdGlmaWNhdGlvbih0ZXh0OiBTdHJpbmcpOiBOb3RpZmljYXRpb24gewogICAgICAgIHJldHVybiBOb3RpZmljYXRpb25Db21wYXQuQnVpbGRlcih0aGlzLCBDSEFOTkVMX1NUQVRVUykKICAgICAgICAgICAgLnNldFNtYWxsSWNvbihhbmRyb2lkLlIuZHJhd2FibGUuaWNfZGlhbG9nX2luZm8pCiAgICAgICAgICAgIC5zZXRDb250ZW50VGl0bGUoIk1vdG9XYXRjaGRvZyIpCiAgICAgICAgICAgIC5zZXRDb250ZW50VGV4dCh0ZXh0KQogICAgICAgICAgICAuc2V0Q29udGVudEludGVudChvcGVuQXBwSW50ZW50KCkpCiAgICAgICAgICAgIC5zZXRPbmdvaW5nKHRydWUpCiAgICAgICAgICAgIC5idWlsZCgpCiAgICB9CgogICAgcHJpdmF0ZSBmdW4gYmF0dGVyeVRlbXBDZWxzaXVzKCk6IEZsb2F0IHsKICAgICAgICB2YWwgaW50ZW50ID0gcmVnaXN0ZXJSZWNlaXZlcihudWxsLCBJbnRlbnRGaWx0ZXIoSW50ZW50LkFDVElPTl9CQVRURVJZX0NIQU5HRUQpKQogICAgICAgIHZhbCB0ZW50aHMgPSBpbnRlbnQ/LmdldEludEV4dHJhKEJhdHRlcnlNYW5hZ2VyLkVYVFJBX1RFTVBFUkFUVVJFLCAwKSA/OiAwCiAgICAgICAgcmV0dXJuIHRlbnRocyAvIDEwZgogICAgfQoKICAgIHByaXZhdGUgc3VzcGVuZCBmdW4gY2hlY2tPbmNlKCkgewogICAgICAgIHZhbCBub3cgPSBTeXN0ZW0uY3VycmVudFRpbWVNaWxsaXMoKQogICAgICAgIHZhbCB0ZW1wID0gYmF0dGVyeVRlbXBDZWxzaXVzKCkKCiAgICAgICAgaWYgKCFTaGl6dWt1TWFuYWdlci5pc1J1bm5pbmcoKSB8fCAhU2hpenVrdU1hbmFnZXIuaGFzUGVybWlzc2lvbigpKSB7CiAgICAgICAgICAgIHJlcG8udXBkYXRlU3RhdHVzIHsKICAgICAgICAgICAgICAgIGl0LmNvcHkoCiAgICAgICAgICAgICAgICAgICAgc2hpenVrdVJ1bm5pbmcgPSBTaGl6dWt1TWFuYWdlci5pc1J1bm5pbmcoKSwKICAgICAgICAgICAgICAgICAgICBzaGl6dWt1R3JhbnRlZCA9IGZhbHNlLAogICAgICAgICAgICAgICAgICAgIGxhc3RDaGVjayA9IG5vdywKICAgICAgICAgICAgICAgICAgICB0ZW1wID0gdGVtcAogICAgICAgICAgICAgICAgKQogICAgICAgICAgICB9CiAgICAgICAgICAgIGlmICghc2hpenVrdURlYWRMb2dnZWQpIHsKICAgICAgICAgICAgICAgIHJlcG8ubG9nKCJTSElaVUtVX01BVEkiLCAwZiwgdGVtcCwgIlNoaXp1a3UgbWF0aSBhdGF1IGl6aW4gYmVsdW0gZGliZXJpa2FuIikKICAgICAgICAgICAgICAgIHNoaXp1a3VEZWFkTG9nZ2VkID0gdHJ1ZQogICAgICAgICAgICB9CiAgICAgICAgICAgIHJldHVybgogICAgICAgIH0KICAgICAgICBzaGl6dWt1RGVhZExvZ2dlZCA9IGZhbHNlCgogICAgICAgIHZhbCBwaWQgPSBTaGl6dWt1TWFuYWdlci5maW5kTWVkaWFQcm92aWRlclBpZCgpCiAgICAgICAgaWYgKHBpZCA9PSBudWxsKSB7CiAgICAgICAgICAgIHJlcG8udXBkYXRlU3RhdHVzIHsKICAgICAgICAgICAgICAgIGl0LmNvcHkoCiAgICAgICAgICAgICAgICAgICAgc2hpenVrdVJ1bm5pbmcgPSB0cnVlLCBzaGl6dWt1R3JhbnRlZCA9IHRydWUsCiAgICAgICAgICAgICAgICAgICAgbWVkaWFGb3VuZCA9IGZhbHNlLCBjcHUgPSBudWxsLCB0ZW1wID0gdGVtcCwgbGFzdENoZWNrID0gbm93CiAgICAgICAgICAgICAgICApCiAgICAgICAgICAgIH0KICAgICAgICAgICAgcmV0dXJuCiAgICAgICAgfQogICAgICAgIHZhbCBzdGF0ID0gU2hpenVrdU1hbmFnZXIucmVhZFByb2NTdGF0KHBpZCkKICAgICAgICBpZiAoc3RhdCA9PSBudWxsKSB7CiAgICAgICAgICAgIHJlcG8udXBkYXRlU3RhdHVzIHsKICAgICAgICAgICAgICAgIGl0LmNvcHkoCiAgICAgICAgICAgICAgICAgICAgc2hpenVrdVJ1bm5pbmcgPSB0cnVlLCBzaGl6dWt1R3JhbnRlZCA9IHRydWUsCiAgICAgICAgICAgICAgICAgICAgbWVkaWFGb3VuZCA9IHRydWUsIGNwdSA9IG51bGwsIHRlbXAgPSB0ZW1wLCBsYXN0Q2hlY2sgPSBub3cKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgfQogICAgICAgICAgICByZXR1cm4KICAgICAgICB9CgogICAgICAgIHZhbCB0aWNrcyA9IHN0YXQuZmlyc3QgKyBzdGF0LnNlY29uZAogICAgICAgIHZhciBjcHU6IEZsb2F0PyA9IG51bGwKICAgICAgICB2YWwgcHJldlRpY2tzVmFsdWUgPSBwcmV2VGlja3MKICAgICAgICBpZiAocHJldlRpY2tzVmFsdWUgIT0gbnVsbCAmJiBwcmV2VGltZU1zID4gMCkgewogICAgICAgICAgICB2YWwgZGVsdGFTZWNvbmRzID0gKG5vdyAtIHByZXZUaW1lTXMpIC8gMTAwMGYKICAgICAgICAgICAgaWYgKGRlbHRhU2Vjb25kcyA+IDApIHsKICAgICAgICAgICAgICAgIC8vIDEwMCB0aWNrID0gMSBkZXRpayBDUFU7IHBlcnNlbiB0ZXJoYWRhcCAxIGNvcmUuCiAgICAgICAgICAgICAgICBjcHUgPSAodGlja3MgLSBwcmV2VGlja3NWYWx1ZSkgLyAxMDBmIC8gZGVsdGFTZWNvbmRzICogMTAwZgogICAgICAgICAgICAgICAgaWYgKGNwdSA8IDBmKSBjcHUgPSAwZgogICAgICAgICAgICB9CiAgICAgICAgfQogICAgICAgIHByZXZUaWNrcyA9IHRpY2tzCiAgICAgICAgcHJldlRpbWVNcyA9IG5vdwoKICAgICAgICBpZiAoY3B1ICE9IG51bGwpIHsKICAgICAgICAgICAgaWYgKGNwdSA+IENQVV9USFJFU0hPTEQpIGhpZ2hDb3VudCsrIGVsc2UgaGlnaENvdW50ID0gMAoKICAgICAgICAgICAgaWYgKCFsb29wQWN0aXZlICYmIGhpZ2hDb3VudCA+PSBISUdIX1NBTVBMRVNfTkVFREVEICYmIHRlbXAgPiBURU1QX1RIUkVTSE9MRCkgewogICAgICAgICAgICAgICAgbG9vcEFjdGl2ZSA9IHRydWUKICAgICAgICAgICAgICAgIHJlcG8ubG9nKAogICAgICAgICAgICAgICAgICAgICJMT09QX1RFUkRFVEVLU0kiLCBjcHUsIHRlbXAsCiAgICAgICAgICAgICAgICAgICAgIkNQVSBkaSBhdGFzIDgwJSBsZWJpaCBkYXJpIDEgbWVuaXQsIHN1aHUgJHt0ZW1wfcKwQyIKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgIHNlbmRBbGVydChjcHUsIHRlbXApCiAgICAgICAgICAgIH0gZWxzZSBpZiAobG9vcEFjdGl2ZSAmJiBjcHUgPCAyMGYpIHsKICAgICAgICAgICAgICAgIGxvb3BBY3RpdmUgPSBmYWxzZQogICAgICAgICAgICAgICAgaGlnaENvdW50ID0gMAogICAgICAgICAgICAgICAgcmVwby5sb2coIkxPT1BfQkVSSEVOVEkiLCBjcHUsIHRlbXAsICJDUFUga2VtYmFsaSBub3JtYWwiKQogICAgICAgICAgICAgICAgc2VuZExvb3BTdG9wcGVkKGNwdSwgdGVtcCkKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgcmVwby51cGRhdGVTdGF0dXMgewogICAgICAgICAgICBpdC5jb3B5KAogICAgICAgICAgICAgICAgc2hpenVrdVJ1bm5pbmcgPSB0cnVlLCBzaGl6dWt1R3JhbnRlZCA9IHRydWUsCiAgICAgICAgICAgICAgICBtZWRpYUZvdW5kID0gdHJ1ZSwgY3B1ID0gY3B1LCB0ZW1wID0gdGVtcCwKICAgICAgICAgICAgICAgIGxvb3BpbmcgPSBsb29wQWN0aXZlLCBsYXN0Q2hlY2sgPSBub3cKICAgICAgICAgICAgKQogICAgICAgIH0KICAgIH0KCiAgICBwcml2YXRlIGZ1biBzZW5kQWxlcnQoY3B1OiBGbG9hdCwgdGVtcDogRmxvYXQpIHsKICAgICAgICB2YWwgbWFuYWdlciA9IGdldFN5c3RlbVNlcnZpY2UoTk9USUZJQ0FUSU9OX1NFUlZJQ0UpIGFzIE5vdGlmaWNhdGlvbk1hbmFnZXIKICAgICAgICB2YWwgbm90aWZpY2F0aW9uID0gTm90aWZpY2F0aW9uQ29tcGF0LkJ1aWxkZXIodGhpcywgQ0hBTk5FTF9BTEVSVCkKICAgICAgICAgICAgLnNldFNtYWxsSWNvbihhbmRyb2lkLlIuZHJhd2FibGUuaWNfZGlhbG9nX2FsZXJ0KQogICAgICAgICAgICAuc2V0Q29udGVudFRpdGxlKCJNZWRpYVByb3ZpZGVyIGxhZ2kgbXV0ZXIiKQogICAgICAgICAgICAuc2V0Q29udGVudFRleHQoCiAgICAgICAgICAgICAgICAiQ1BVICR7Y3B1LnRvSW50KCl9JSwgc3VodSAke3RlbXB9wrBDLiBCdWthIE1vdG9XYXRjaGRvZyB1bnR1ayBmb3JjZS1zdG9wIG1hbnVhbC4iCiAgICAgICAgICAgICkKICAgICAgICAgICAgLnNldENvbnRlbnRJbnRlbnQob3BlbkFwcEludGVudCgpKQogICAgICAgICAgICAuc2V0QXV0b0NhbmNlbCh0cnVlKQogICAgICAgICAgICAuYnVpbGQoKQogICAgICAgIG1hbmFnZXIubm90aWZ5KEFMRVJUX05PVElGX0lELCBub3RpZmljYXRpb24pCiAgICB9CgogICAgcHJpdmF0ZSBmdW4gc2VuZExvb3BTdG9wcGVkKGNwdTogRmxvYXQsIHRlbXA6IEZsb2F0KSB7CiAgICAgICAgdmFsIG1hbmFnZXIgPSBnZXRTeXN0ZW1TZXJ2aWNlKE5PVElGSUNBVElPTl9TRVJWSUNFKSBhcyBOb3RpZmljYXRpb25NYW5hZ2VyCiAgICAgICAgdmFsIG5vdGlmaWNhdGlvbiA9IE5vdGlmaWNhdGlvbkNvbXBhdC5CdWlsZGVyKHRoaXMsIENIQU5ORUxfQUxFUlQpCiAgICAgICAgICAgIC5zZXRTbWFsbEljb24oYW5kcm9pZC5SLmRyYXdhYmxlLmljX2RpYWxvZ19pbmZvKQogICAgICAgICAgICAuc2V0Q29udGVudFRpdGxlKCJMb29wIGJlcmhlbnRpIikKICAgICAgICAgICAgLnNldENvbnRlbnRUZXh0KCJDUFUgTWVkaWFQcm92aWRlciBrZW1iYWxpICR7Y3B1LnRvSW50KCl9JSwgc3VodSAke3RlbXB9wrBDLiIpCiAgICAgICAgICAgIC5zZXRDb250ZW50SW50ZW50KG9wZW5BcHBJbnRlbnQoKSkKICAgICAgICAgICAgLnNldEF1dG9DYW5jZWwodHJ1ZSkKICAgICAgICAgICAgLmJ1aWxkKCkKICAgICAgICBtYW5hZ2VyLm5vdGlmeShBTEVSVF9OT1RJRl9JRCwgbm90aWZpY2F0aW9uKQogICAgfQp9CgovKiogU2V0ZWxhaCBIUCByZXN0YXJ0LCBqYWxhbmthbiBsYWdpIHBlbmphZ2Ega2FsYXUgc2FrbGFybnlhIG1hc2loIGFrdGlmLiAqLwpjbGFzcyBCb290UmVjZWl2ZXIgOiBCcm9hZGNhc3RSZWNlaXZlcigpIHsKICAgIG92ZXJyaWRlIGZ1biBvblJlY2VpdmUoY29udGV4dDogQ29udGV4dCwgaW50ZW50OiBJbnRlbnQpIHsKICAgICAgICBpZiAoaW50ZW50LmFjdGlvbiAhPSBJbnRlbnQuQUNUSU9OX0JPT1RfQ09NUExFVEVEKSByZXR1cm4KICAgICAgICB2YWwgZW5hYmxlZCA9IHJ1bkJsb2NraW5nIHsKICAgICAgICAgICAga290bGlueC5jb3JvdXRpbmVzLmZsb3cuZmlyc3QoU2V0dGluZ3NTdG9yZS5ndWFyZEVuYWJsZWRGbG93KGNvbnRleHQpKQogICAgICAgIH0KICAgICAgICBpZiAoZW5hYmxlZCkgewogICAgICAgICAgICB2YWwgc2VydmljZUludGVudCA9IEludGVudChjb250ZXh0LCBXYXRjaGRvZ1NlcnZpY2U6OmNsYXNzLmphdmEpCiAgICAgICAgICAgIGFuZHJvaWR4LmNvcmUuY29udGVudC5Db250ZXh0Q29tcGF0LnN0YXJ0Rm9yZWdyb3VuZFNlcnZpY2UoY29udGV4dCwgc2VydmljZUludGVudCkKICAgICAgICB9CiAgICB9Cn0K
+package com.adit.motowatchdog.service
+
+import android.app.Notification
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.app.PendingIntent
+import android.app.Service
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
+import android.os.BatteryManager
+import android.os.IBinder
+import androidx.core.app.NotificationCompat
+import com.adit.motowatchdog.MainActivity
+import com.adit.motowatchdog.data.SettingsStore
+import com.adit.motowatchdog.data.WatchRepository
+import com.adit.motowatchdog.shizuku.ShizukuManager
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+
+/**
+ * Penjaga latar belakang (foreground service).
+ *
+ * Cek setiap 30 detik: suhu baterai + CPU MediaProvider lewat Shizuku (baca saja).
+ * Pemicu loop: CPU > 80% selama 3 cek berturut-turut (> 1 menit) DAN suhu > 38°C.
+ * TAHAP A: kalau pemicu terpenuhi, kirim notifikasi saja — TIDAK force-stop.
+ */
+class WatchdogService : Service() {
+
+    companion object {
+        const val ACTION_STOP = "com.adit.motowatchdog.STOP"
+        private const val NOTIF_ID = 1
+        private const val ALERT_NOTIF_ID = 2
+        private const val CHANNEL_STATUS = "watchdog_status"
+        private const val CHANNEL_ALERT = "watchdog_alert"
+        private const val CHECK_INTERVAL_MS = 30_000L
+        private const val CPU_THRESHOLD = 80f
+        private const val TEMP_THRESHOLD = 38f
+        /** 3 cek berturut-turut di atas ambang = lebih dari 1 menit. */
+        private const val HIGH_SAMPLES_NEEDED = 3
+    }
+
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+    private lateinit var repo: WatchRepository
+
+    private var prevTicks: Long? = null
+    private var prevTimeMs: Long = 0L
+    private var highCount = 0
+    private var loopActive = false
+    private var shizukuDeadLogged = false
+
+    override fun onCreate() {
+        super.onCreate()
+        repo = WatchRepository.get(this)
+        createChannels()
+        startForeground(NOTIF_ID, statusNotification("MotoWatchdog menjaga MediaProvider"))
+        scope.launch {
+            while (isActive) {
+                try {
+                    checkOnce()
+                } catch (e: Exception) {
+                    // Satu cek gagal tidak boleh mematikan penjaga.
+                }
+                delay(CHECK_INTERVAL_MS)
+            }
+        }
+    }
+
+    override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        if (intent?.action == ACTION_STOP) {
+            stopSelf()
+            return START_NOT_STICKY
+        }
+        return START_STICKY
+    }
+
+    override fun onBind(intent: Intent?): IBinder? = null
+
+    override fun onDestroy() {
+        scope.cancel()
+        super.onDestroy()
+    }
+
+    private fun createChannels() {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_STATUS, "Status penjaga", NotificationManager.IMPORTANCE_LOW
+            ).apply { description = "Notifikasi tetap saat penjaga jalan" }
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(
+                CHANNEL_ALERT, "Peringatan loop", NotificationManager.IMPORTANCE_HIGH
+            ).apply { description = "Peringatan saat MediaProvider terdeteksi muter" }
+        )
+    }
+
+    private fun openAppIntent(): PendingIntent {
+        val intent = Intent(this, MainActivity::class.java)
+        return PendingIntent.getActivity(
+            this, 0, intent,
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
+    }
+
+    private fun statusNotification(text: String): Notification {
+        return NotificationCompat.Builder(this, CHANNEL_STATUS)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("MotoWatchdog")
+            .setContentText(text)
+            .setContentIntent(openAppIntent())
+            .setOngoing(true)
+            .build()
+    }
+
+    private fun batteryTempCelsius(): Float {
+        val intent = registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+        val tenths = intent?.getIntExtra(BatteryManager.EXTRA_TEMPERATURE, 0) ?: 0
+        return tenths / 10f
+    }
+
+    private suspend fun checkOnce() {
+        val now = System.currentTimeMillis()
+        val temp = batteryTempCelsius()
+
+        if (!ShizukuManager.isRunning() || !ShizukuManager.hasPermission()) {
+            repo.updateStatus {
+                it.copy(
+                    shizukuRunning = ShizukuManager.isRunning(),
+                    shizukuGranted = false,
+                    lastCheck = now,
+                    temp = temp
+                )
+            }
+            if (!shizukuDeadLogged) {
+                repo.log("SHIZUKU_MATI", 0f, temp, "Shizuku mati atau izin belum diberikan")
+                shizukuDeadLogged = true
+            }
+            return
+        }
+        shizukuDeadLogged = false
+
+        val pid = ShizukuManager.findMediaProviderPid()
+        if (pid == null) {
+            repo.updateStatus {
+                it.copy(
+                    shizukuRunning = true, shizukuGranted = true,
+                    mediaFound = false, cpu = null, temp = temp, lastCheck = now
+                )
+            }
+            return
+        }
+        val stat = ShizukuManager.readProcStat(pid)
+        if (stat == null) {
+            repo.updateStatus {
+                it.copy(
+                    shizukuRunning = true, shizukuGranted = true,
+                    mediaFound = true, cpu = null, temp = temp, lastCheck = now
+                )
+            }
+            return
+        }
+
+        val ticks = stat.first + stat.second
+        var cpu: Float? = null
+        val prevTicksValue = prevTicks
+        if (prevTicksValue != null && prevTimeMs > 0) {
+            val deltaSeconds = (now - prevTimeMs) / 1000f
+            if (deltaSeconds > 0) {
+                // 100 tick = 1 detik CPU; persen terhadap 1 core.
+                cpu = (ticks - prevTicksValue) / 100f / deltaSeconds * 100f
+                if (cpu < 0f) cpu = 0f
+            }
+        }
+        prevTicks = ticks
+        prevTimeMs = now
+
+        if (cpu != null) {
+            if (cpu > CPU_THRESHOLD) highCount++ else highCount = 0
+
+            if (!loopActive && highCount >= HIGH_SAMPLES_NEEDED && temp > TEMP_THRESHOLD) {
+                loopActive = true
+                repo.log(
+                    "LOOP_TERDETEKSI", cpu, temp,
+                    "CPU di atas 80% lebih dari 1 menit, suhu ${temp}°C"
+                )
+                sendAlert(cpu, temp)
+            } else if (loopActive && cpu < 20f) {
+                loopActive = false
+                highCount = 0
+                repo.log("LOOP_BERHENTI", cpu, temp, "CPU kembali normal")
+                sendLoopStopped(cpu, temp)
+            }
+        }
+
+        repo.updateStatus {
+            it.copy(
+                shizukuRunning = true, shizukuGranted = true,
+                mediaFound = true, cpu = cpu, temp = temp,
+                looping = loopActive, lastCheck = now
+            )
+        }
+    }
+
+    private fun sendAlert(cpu: Float, temp: Float) {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
+            .setSmallIcon(android.R.drawable.ic_dialog_alert)
+            .setContentTitle("MediaProvider lagi muter")
+            .setContentText(
+                "CPU ${cpu.toInt()}%, suhu ${temp}°C. Buka MotoWatchdog untuk force-stop manual."
+            )
+            .setContentIntent(openAppIntent())
+            .setAutoCancel(true)
+            .build()
+        manager.notify(ALERT_NOTIF_ID, notification)
+    }
+
+    private fun sendLoopStopped(cpu: Float, temp: Float) {
+        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+        val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("Loop berhenti")
+            .setContentText("CPU MediaProvider kembali ${cpu.toInt()}%, suhu ${temp}°C.")
+            .setContentIntent(openAppIntent())
+            .setAutoCancel(true)
+            .build()
+        manager.notify(ALERT_NOTIF_ID, notification)
+    }
+}
+
+/** Setelah HP restart, jalankan lagi penjaga kalau saklarnya masih aktif. */
+class BootReceiver : BroadcastReceiver() {
+    override fun onReceive(context: Context, intent: Intent) {
+        if (intent.action != Intent.ACTION_BOOT_COMPLETED) return
+        val enabled = runBlocking {
+            kotlinx.coroutines.flow.first(SettingsStore.guardEnabledFlow(context))
+        }
+        if (enabled) {
+            val serviceIntent = Intent(context, WatchdogService::class.java)
+            androidx.core.content.ContextCompat.startForegroundService(context, serviceIntent)
+        }
+    }
+}
