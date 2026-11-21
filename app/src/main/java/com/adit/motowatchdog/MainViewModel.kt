@@ -1,1 +1,90 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cKCmltcG9ydCBhbmRyb2lkLmFwcC5BcHBsaWNhdGlvbgppbXBvcnQgYW5kcm9pZC5jb250ZW50LkludGVudAppbXBvcnQgYW5kcm9pZC5uZXQuVXJpCmltcG9ydCBhbmRyb2lkLnByb3ZpZGVyLlNldHRpbmdzCmltcG9ydCBhbmRyb2lkeC5jb3JlLmNvbnRlbnQuQ29udGV4dENvbXBhdAppbXBvcnQgYW5kcm9pZHgubGlmZWN5Y2xlLkFuZHJvaWRWaWV3TW9kZWwKaW1wb3J0IGFuZHJvaWR4LmxpZmVjeWNsZS52aWV3TW9kZWxTY29wZQppbXBvcnQgY29tLmFkaXQubW90b3dhdGNoZG9nLmRhdGEuU2V0dGluZ3NTdG9yZQppbXBvcnQgY29tLmFkaXQubW90b3dhdGNoZG9nLmRhdGEuV2F0Y2hSZXBvc2l0b3J5CmltcG9ydCBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cuZGF0YS5XYXRjaFN0YXR1cwppbXBvcnQgY29tLmFkaXQubW90b3dhdGNoZG9nLnNlcnZpY2UuV2F0Y2hkb2dTZXJ2aWNlCmltcG9ydCBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cuc2hpenVrdS5TaGl6dWt1TWFuYWdlcgppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmZsb3cuU2hhcmluZ1N0YXJ0ZWQKaW1wb3J0IGtvdGxpbnguY29yb3V0aW5lcy5mbG93LlN0YXRlRmxvdwppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmZsb3cuc3RhdGVJbgppbXBvcnQga290bGlueC5jb3JvdXRpbmVzLmxhdW5jaAoKY2xhc3MgTWFpblZpZXdNb2RlbChhcHBsaWNhdGlvbjogQXBwbGljYXRpb24pIDogQW5kcm9pZFZpZXdNb2RlbChhcHBsaWNhdGlvbikgewoKICAgIHByaXZhdGUgdmFsIHJlcG8gPSBXYXRjaFJlcG9zaXRvcnkuZ2V0KGFwcGxpY2F0aW9uKQoKICAgIHZhbCBzdGF0dXM6IFN0YXRlRmxvdzxXYXRjaFN0YXR1cz4gPSByZXBvLnN0YXR1cwoKICAgIHZhbCBoaXN0b3J5ID0gcmVwby5yZWNlbnRFdmVudHMoMTApCiAgICAgICAgLnN0YXRlSW4odmlld01vZGVsU2NvcGUsIFNoYXJpbmdTdGFydGVkLldoaWxlU3Vic2NyaWJlZCg1XzAwMCksIGVtcHR5TGlzdCgpKQoKICAgIHZhbCBndWFyZEVuYWJsZWQ6IFN0YXRlRmxvdzxCb29sZWFuPiA9IFNldHRpbmdzU3RvcmUuZ3VhcmRFbmFibGVkRmxvdyhhcHBsaWNhdGlvbikKICAgICAgICAuc3RhdGVJbih2aWV3TW9kZWxTY29wZSwgU2hhcmluZ1N0YXJ0ZWQuV2hpbGVTdWJzY3JpYmVkKDVfMDAwKSwgdHJ1ZSkKCiAgICAvKiogQmFjYSB1bGFuZyBzdGF0dXMgU2hpenVrdSAobWlzYWxueWEgc2V0ZWxhaCBrZW1iYWxpIGRhcmkgYXBsaWthc2kgU2hpenVrdSkuICovCiAgICBmdW4gcmVmcmVzaFNoaXp1a3UoKSB7CiAgICAgICAgcmVwby51cGRhdGVTdGF0dXMgewogICAgICAgICAgICBpdC5jb3B5KAogICAgICAgICAgICAgICAgc2hpenVrdVJ1bm5pbmcgPSBTaGl6dWt1TWFuYWdlci5pc1J1bm5pbmcoKSwKICAgICAgICAgICAgICAgIHNoaXp1a3VHcmFudGVkID0gU2hpenVrdU1hbmFnZXIuaGFzUGVybWlzc2lvbigpCiAgICAgICAgICAgICkKICAgICAgICB9CiAgICB9CgogICAgLyoqIFNha2xhciBQZW5qYWdhIEFrdGlmL01hdGkg4oCUIGJlbmFyLWJlbmFyIG1lbmphbGFua2FuIC8gbWVuZ2hlbnRpa2FuIHNlcnZpY2UuICovCiAgICBmdW4gc2V0R3VhcmQoZW5hYmxlZDogQm9vbGVhbikgewogICAgICAgIHZpZXdNb2RlbFNjb3BlLmxhdW5jaCB7CiAgICAgICAgICAgIFNldHRpbmdzU3RvcmUuc2V0R3VhcmRFbmFibGVkKGdldEFwcGxpY2F0aW9uKCksIGVuYWJsZWQpCiAgICAgICAgICAgIHZhbCBpbnRlbnQgPSBJbnRlbnQoZ2V0QXBwbGljYXRpb24oKSwgV2F0Y2hkb2dTZXJ2aWNlOjpjbGFzcy5qYXZhKQogICAgICAgICAgICBpZiAoZW5hYmxlZCkgewogICAgICAgICAgICAgICAgQ29udGV4dENvbXBhdC5zdGFydEZvcmVncm91bmRTZXJ2aWNlKGdldEFwcGxpY2F0aW9uKCksIGludGVudCkKICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgIGdldEFwcGxpY2F0aW9uPEFwcGxpY2F0aW9uPigpLnN0b3BTZXJ2aWNlKGludGVudCkKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KCiAgICAvKiogTWludGEgaXppbiBTaGl6dWt1IChkaXBhbmdnaWwgZGFyaSB0b21ib2wgIkFrdGlma2FuIFNoaXp1a3UiKS4gKi8KICAgIGZ1biByZXF1ZXN0U2hpenVrdVBlcm1pc3Npb24oKSB7CiAgICAgICAgaWYgKFNoaXp1a3VNYW5hZ2VyLmlzUnVubmluZygpKSB7CiAgICAgICAgICAgIFNoaXp1a3VNYW5hZ2VyLnJlcXVlc3RQZXJtaXNzaW9uKDApCiAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgb3BlblNoaXp1a3VBcHAoKQogICAgICAgIH0KICAgIH0KCiAgICAvKiogQnVrYSBhcGxpa2FzaSBTaGl6dWt1OyBrYWxhdSB0aWRhayBhZGEsIGJ1a2EgUGxheSBTdG9yZS4gKi8KICAgIGZ1biBvcGVuU2hpenVrdUFwcCgpIHsKICAgICAgICB2YWwgY29udGV4dCA9IGdldEFwcGxpY2F0aW9uPEFwcGxpY2F0aW9uPigpCiAgICAgICAgdmFsIHBtID0gY29udGV4dC5wYWNrYWdlTWFuYWdlcgogICAgICAgIHZhbCBsYXVuY2ggPSBwbS5nZXRMYXVuY2hJbnRlbnRGb3JQYWNrYWdlKCJtb2Uuc2hpenVrdS5wcml2aWxlZ2VkLmFwaSIpCiAgICAgICAgaWYgKGxhdW5jaCAhPSBudWxsKSB7CiAgICAgICAgICAgIGxhdW5jaC5hZGRGbGFncyhJbnRlbnQuRkxBR19BQ1RJVklUWV9ORVdfVEFTSykKICAgICAgICAgICAgY29udGV4dC5zdGFydEFjdGl2aXR5KGxhdW5jaCkKICAgICAgICB9IGVsc2UgewogICAgICAgICAgICB2YWwgcGxheSA9IEludGVudCgKICAgICAgICAgICAgICAgIEludGVudC5BQ1RJT05fVklFVywKICAgICAgICAgICAgICAgIFVyaS5wYXJzZSgibWFya2V0Oi8vZGV0YWlscz9pZD1tb2Uuc2hpenVrdS5wcml2aWxlZ2VkLmFwaSIpCiAgICAgICAgICAgICkuYXBwbHkgeyBhZGRGbGFncyhJbnRlbnQuRkxBR19BQ1RJVklUWV9ORVdfVEFTSykgfQogICAgICAgICAgICBjb250ZXh0LnN0YXJ0QWN0aXZpdHkocGxheSkKICAgICAgICB9CiAgICB9CgogICAgLyoqIEJ1a2EgaGFsYW1hbiBpbmZvIGFwbGlrYXNpIE1lZGlhIFN0b3JhZ2UgKHVudHVrIGZvcmNlLXN0b3AgbWFudWFsLCBUYWhhcCBBKS4gKi8KICAgIGZ1biBvcGVuTWVkaWFTdG9yYWdlU2V0dGluZ3MoKSB7CiAgICAgICAgdmFsIGNvbnRleHQgPSBnZXRBcHBsaWNhdGlvbjxBcHBsaWNhdGlvbj4oKQogICAgICAgIHZhbCBpbnRlbnQgPSBJbnRlbnQoU2V0dGluZ3MuQUNUSU9OX0FQUExJQ0FUSU9OX0RFVEFJTFNfU0VUVElOR1MpLmFwcGx5IHsKICAgICAgICAgICAgZGF0YSA9IFVyaS5wYXJzZSgicGFja2FnZToke1NoaXp1a3VNYW5hZ2VyLlRBUkdFVF9QQUNLQUdFfSIpCiAgICAgICAgICAgIGFkZEZsYWdzKEludGVudC5GTEFHX0FDVElWSVRZX05FV19UQVNLKQogICAgICAgIH0KICAgICAgICBjb250ZXh0LnN0YXJ0QWN0aXZpdHkoaW50ZW50KQogICAgfQp9Cg==
+package com.adit.motowatchdog
+
+import android.app.Application
+import android.content.Intent
+import android.net.Uri
+import android.provider.Settings
+import androidx.core.content.ContextCompat
+import androidx.lifecycle.AndroidViewModel
+import androidx.lifecycle.viewModelScope
+import com.adit.motowatchdog.data.SettingsStore
+import com.adit.motowatchdog.data.WatchRepository
+import com.adit.motowatchdog.data.WatchStatus
+import com.adit.motowatchdog.service.WatchdogService
+import com.adit.motowatchdog.shizuku.ShizukuManager
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.launch
+
+class MainViewModel(application: Application) : AndroidViewModel(application) {
+
+    private val repo = WatchRepository.get(application)
+
+    val status: StateFlow<WatchStatus> = repo.status
+
+    val history = repo.recentEvents(10)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    val guardEnabled: StateFlow<Boolean> = SettingsStore.guardEnabledFlow(application)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    /** Baca ulang status Shizuku (misalnya setelah kembali dari aplikasi Shizuku). */
+    fun refreshShizuku() {
+        repo.updateStatus {
+            it.copy(
+                shizukuRunning = ShizukuManager.isRunning(),
+                shizukuGranted = ShizukuManager.hasPermission()
+            )
+        }
+    }
+
+    /** Saklar Penjaga Aktif/Mati — benar-benar menjalankan / menghentikan service. */
+    fun setGuard(enabled: Boolean) {
+        viewModelScope.launch {
+            SettingsStore.setGuardEnabled(getApplication(), enabled)
+            val intent = Intent(getApplication(), WatchdogService::class.java)
+            if (enabled) {
+                ContextCompat.startForegroundService(getApplication(), intent)
+            } else {
+                getApplication<Application>().stopService(intent)
+            }
+        }
+    }
+
+    /** Minta izin Shizuku (dipanggil dari tombol "Aktifkan Shizuku"). */
+    fun requestShizukuPermission() {
+        if (ShizukuManager.isRunning()) {
+            ShizukuManager.requestPermission(0)
+        } else {
+            openShizukuApp()
+        }
+    }
+
+    /** Buka aplikasi Shizuku; kalau tidak ada, buka Play Store. */
+    fun openShizukuApp() {
+        val context = getApplication<Application>()
+        val pm = context.packageManager
+        val launch = pm.getLaunchIntentForPackage("moe.shizuku.privileged.api")
+        if (launch != null) {
+            launch.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+            context.startActivity(launch)
+        } else {
+            val play = Intent(
+                Intent.ACTION_VIEW,
+                Uri.parse("market://details?id=moe.shizuku.privileged.api")
+            ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
+            context.startActivity(play)
+        }
+    }
+
+    /** Buka halaman info aplikasi Media Storage (untuk force-stop manual, Tahap A). */
+    fun openMediaStorageSettings() {
+        val context = getApplication<Application>()
+        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+            data = Uri.parse("package:${ShizukuManager.TARGET_PACKAGE}")
+            addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
+        }
+        context.startActivity(intent)
+    }
+}
