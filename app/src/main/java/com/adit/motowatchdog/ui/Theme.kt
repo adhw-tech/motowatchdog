@@ -1,1 +1,32 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cudWkKCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsMy5NYXRlcmlhbFRoZW1lCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsMy5saWdodENvbG9yU2NoZW1lCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnJ1bnRpbWUuQ29tcG9zYWJsZQppbXBvcnQgYW5kcm9pZHguY29tcG9zZS51aS5ncmFwaGljcy5Db2xvcgoKLyoqIFNhdHUgd2FybmEgYWtzZW46IGhpamF1IHRlYWwgZ2VsYXAuIExhdGFyIHB1dGloLCB0ZWtzIGhpdGFtL2FidS1hYnUuICovCnZhbCBUZWFsRGFyayA9IENvbG9yKDB4RkYwMDY5NUMpCnZhbCBUZWFsID0gQ29sb3IoMHhGRjAwODk3QikKdmFsIENhbG1CYWNrZ3JvdW5kID0gQ29sb3IoMHhGRkU4RjVFOSkKdmFsIENhbG1UZXh0ID0gQ29sb3IoMHhGRjFCNUUyMCkKdmFsIEFsZXJ0QmFja2dyb3VuZCA9IENvbG9yKDB4RkZGREVDRUEpCnZhbCBBbGVydFRleHQgPSBDb2xvcigweEZGQjMyNjFFKQp2YWwgV2FybkJhY2tncm91bmQgPSBDb2xvcigweEZGRkZGOEUxKQp2YWwgV2FyblRleHQgPSBDb2xvcigweEZGN0E0QTAwKQp2YWwgTXV0ZWRUZXh0ID0gQ29sb3IoMHhGRjYxNjE2MSkKCnByaXZhdGUgdmFsIExpZ2h0Q29sb3JzID0gbGlnaHRDb2xvclNjaGVtZSgKICAgIHByaW1hcnkgPSBUZWFsRGFyaywKICAgIHNlY29uZGFyeSA9IFRlYWwsCiAgICBiYWNrZ3JvdW5kID0gQ29sb3IuV2hpdGUsCiAgICBzdXJmYWNlID0gQ29sb3IuV2hpdGUsCiAgICBvblByaW1hcnkgPSBDb2xvci5XaGl0ZSwKICAgIG9uQmFja2dyb3VuZCA9IENvbG9yLkJsYWNrLAogICAgb25TdXJmYWNlID0gQ29sb3IuQmxhY2sKKQoKQENvbXBvc2FibGUKZnVuIE1vdG9XYXRjaGRvZ1RoZW1lKGNvbnRlbnQ6IEBDb21wb3NhYmxlICgpIC0+IFVuaXQpIHsKICAgIE1hdGVyaWFsVGhlbWUoY29sb3JTY2hlbWUgPSBMaWdodENvbG9ycywgY29udGVudCA9IGNvbnRlbnQpCn0K
+package com.adit.motowatchdog.ui
+
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.lightColorScheme
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.graphics.Color
+
+/** Satu warna aksen: hijau teal gelap. Latar putih, teks hitam/abu-abu. */
+val TealDark = Color(0xFF00695C)
+val Teal = Color(0xFF00897B)
+val CalmBackground = Color(0xFFE8F5E9)
+val CalmText = Color(0xFF1B5E20)
+val AlertBackground = Color(0xFFFDECEA)
+val AlertText = Color(0xFFB3261E)
+val WarnBackground = Color(0xFFFFF8E1)
+val WarnText = Color(0xFF7A4A00)
+val MutedText = Color(0xFF616161)
+
+private val LightColors = lightColorScheme(
+    primary = TealDark,
+    secondary = Teal,
+    background = Color.White,
+    surface = Color.White,
+    onPrimary = Color.White,
+    onBackground = Color.Black,
+    onSurface = Color.Black
+)
+
+@Composable
+fun MotoWatchdogTheme(content: @Composable () -> Unit) {
+    MaterialTheme(colorScheme = LightColors, content = content)
+}
