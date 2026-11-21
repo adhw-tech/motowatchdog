@@ -74,6 +74,10 @@ dependencies {
     // (terverifikasi dari AAR-nya; publik terakhir di 13.1.0). Rencana Shizuku: newProcess
     // dihapus di API 14, jadi Tahap B/C nanti pindah ke UserService (bindUserService).
     implementation("dev.rikka.shizuku:api:13.1.0")
+    // Wajib: ShizukuProvider (dideklarasi di AndroidManifest) tinggal di artifact
+    // provider, BUKAN di api — tanpa ini aplikasi crash saat start
+    // (ClassNotFoundException: rikka.shizuku.ShizukuProvider).
+    implementation("dev.rikka.shizuku:provider:13.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
