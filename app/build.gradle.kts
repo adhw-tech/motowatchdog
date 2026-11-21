@@ -70,7 +70,10 @@ dependencies {
     implementation("androidx.room:room-ktx:2.6.1")
     kapt("androidx.room:room-compiler:2.6.1")
     // Shizuku API: perintah shell tingkat ADB tanpa root (Tahap A hanya BACA: pidof + /proc/<pid>/stat)
-    implementation("dev.rikka.shizuku:api:13.1.5")
+    // PENTING: jangan naik ke 13.1.5 — di 13.1.5 Shizuku.newProcess dijadikan private
+    // (terverifikasi dari AAR-nya; publik terakhir di 13.1.0). Rencana Shizuku: newProcess
+    // dihapus di API 14, jadi Tahap B/C nanti pindah ke UserService (bindUserService).
+    implementation("dev.rikka.shizuku:api:13.1.0")
     debugImplementation("androidx.compose.ui:ui-tooling")
     debugImplementation("androidx.compose.ui:ui-test-manifest")
 }
