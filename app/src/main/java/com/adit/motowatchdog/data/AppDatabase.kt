@@ -1,1 +1,56 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cuZGF0YQoKaW1wb3J0IGFuZHJvaWQuY29udGVudC5Db250ZXh0CmltcG9ydCBhbmRyb2lkeC5yb29tLkRhbwppbXBvcnQgYW5kcm9pZHgucm9vbS5EYXRhYmFzZQppbXBvcnQgYW5kcm9pZHgucm9vbS5FbnRpdHkKaW1wb3J0IGFuZHJvaWR4LnJvb20uSW5zZXJ0CmltcG9ydCBhbmRyb2lkeC5yb29tLlByaW1hcnlLZXkKaW1wb3J0IGFuZHJvaWR4LnJvb20uUXVlcnkKaW1wb3J0IGFuZHJvaWR4LnJvb20uUm9vbQppbXBvcnQgYW5kcm9pZHgucm9vbS5Sb29tRGF0YWJhc2UKaW1wb3J0IGtvdGxpbnguY29yb3V0aW5lcy5mbG93LkZsb3cKCi8qKiBTYXR1IGJhcmlzIHJpd2F5YXQ6IGFwYSB5YW5nIHRlcmphZGksIGthcGFuLCBDUFUgZGFuIHN1aHUgc2FhdCBpdHUuICovCkBFbnRpdHkodGFibGVOYW1lID0gImV2ZW50cyIpCmRhdGEgY2xhc3MgV2F0Y2hFdmVudCgKICAgIEBQcmltYXJ5S2V5KGF1dG9HZW5lcmF0ZSA9IHRydWUpIHZhbCBpZDogTG9uZyA9IDAsCiAgICB2YWwgdGltZXN0YW1wOiBMb25nLAogICAgLyoqIExPT1BfVEVSREVURUtTSSwgTE9PUF9CRVJIRU5USSwgU0hJWlVLVV9NQVRJICovCiAgICB2YWwgdHlwZTogU3RyaW5nLAogICAgdmFsIGNwdTogRmxvYXQsCiAgICB2YWwgdGVtcDogRmxvYXQsCiAgICB2YWwgbm90ZTogU3RyaW5nCikKCkBEYW8KaW50ZXJmYWNlIEV2ZW50RGFvIHsKICAgIEBJbnNlcnQKICAgIHN1c3BlbmQgZnVuIGluc2VydChldmVudDogV2F0Y2hFdmVudCkKCiAgICBAUXVlcnkoIlNFTEVDVCAqIEZST00gZXZlbnRzIE9SREVSIEJZIHRpbWVzdGFtcCBERVNDIExJTUlUIDpsaW1pdCIpCiAgICBmdW4gcmVjZW50KGxpbWl0OiBJbnQpOiBGbG93PExpc3Q8V2F0Y2hFdmVudD4+CgogICAgQFF1ZXJ5KCJTRUxFQ1QgQ09VTlQoKikgRlJPTSBldmVudHMgV0hFUkUgdHlwZSA9IDp0eXBlIEFORCB0aW1lc3RhbXAgPiA6c2luY2UiKQogICAgc3VzcGVuZCBmdW4gY291bnRTaW5jZSh0eXBlOiBTdHJpbmcsIHNpbmNlOiBMb25nKTogSW50Cn0KCkBEYXRhYmFzZShlbnRpdGllcyA9IFtXYXRjaEV2ZW50OjpjbGFzc10sIHZlcnNpb24gPSAxLCBleHBvcnRTY2hlbWEgPSBmYWxzZSkKYWJzdHJhY3QgY2xhc3MgQXBwRGF0YWJhc2UgOiBSb29tRGF0YWJhc2UoKSB7CiAgICBhYnN0cmFjdCBmdW4gZXZlbnREYW8oKTogRXZlbnREYW8KCiAgICBjb21wYW5pb24gb2JqZWN0IHsKICAgICAgICBAVm9sYXRpbGUKICAgICAgICBwcml2YXRlIHZhciBJTlNUQU5DRTogQXBwRGF0YWJhc2U/ID0gbnVsbAoKICAgICAgICBmdW4gZ2V0KGNvbnRleHQ6IENvbnRleHQpOiBBcHBEYXRhYmFzZSB7CiAgICAgICAgICAgIHJldHVybiBJTlNUQU5DRSA/OiBzeW5jaHJvbml6ZWQodGhpcykgewogICAgICAgICAgICAgICAgSU5TVEFOQ0UgPzogUm9vbS5kYXRhYmFzZUJ1aWxkZXIoCiAgICAgICAgICAgICAgICAgICAgY29udGV4dC5hcHBsaWNhdGlvbkNvbnRleHQsCiAgICAgICAgICAgICAgICAgICAgQXBwRGF0YWJhc2U6OmNsYXNzLmphdmEsCiAgICAgICAgICAgICAgICAgICAgIm1vdG93YXRjaGRvZy5kYiIKICAgICAgICAgICAgICAgICkuZmFsbGJhY2tUb0Rlc3RydWN0aXZlTWlncmF0aW9uKCkuYnVpbGQoKS5hbHNvIHsgSU5TVEFOQ0UgPSBpdCB9CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9Cn0K
+package com.adit.motowatchdog.data
+
+import android.content.Context
+import androidx.room.Dao
+import androidx.room.Database
+import androidx.room.Entity
+import androidx.room.Insert
+import androidx.room.PrimaryKey
+import androidx.room.Query
+import androidx.room.Room
+import androidx.room.RoomDatabase
+import kotlinx.coroutines.flow.Flow
+
+/** Satu baris riwayat: apa yang terjadi, kapan, CPU dan suhu saat itu. */
+@Entity(tableName = "events")
+data class WatchEvent(
+    @PrimaryKey(autoGenerate = true) val id: Long = 0,
+    val timestamp: Long,
+    /** LOOP_TERDETEKSI, LOOP_BERHENTI, SHIZUKU_MATI */
+    val type: String,
+    val cpu: Float,
+    val temp: Float,
+    val note: String
+)
+
+@Dao
+interface EventDao {
+    @Insert
+    suspend fun insert(event: WatchEvent)
+
+    @Query("SELECT * FROM events ORDER BY timestamp DESC LIMIT :limit")
+    fun recent(limit: Int): Flow<List<WatchEvent>>
+
+    @Query("SELECT COUNT(*) FROM events WHERE type = :type AND timestamp > :since")
+    suspend fun countSince(type: String, since: Long): Int
+}
+
+@Database(entities = [WatchEvent::class], version = 1, exportSchema = false)
+abstract class AppDatabase : RoomDatabase() {
+    abstract fun eventDao(): EventDao
+
+    companion object {
+        @Volatile
+        private var INSTANCE: AppDatabase? = null
+
+        fun get(context: Context): AppDatabase {
+            return INSTANCE ?: synchronized(this) {
+                INSTANCE ?: Room.databaseBuilder(
+                    context.applicationContext,
+                    AppDatabase::class.java,
+                    "motowatchdog.db"
+                ).fallbackToDestructiveMigration().build().also { INSTANCE = it }
+            }
+        }
+    }
+}
