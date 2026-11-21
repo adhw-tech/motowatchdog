@@ -1,1 +1,1 @@
-IyBNb3RvV2F0Y2hkb2cg4oCUIFRhaGFwIEEsIG1pbmlmeSBtYXRpLCB0aWRhayBhZGEgYXR1cmFuIGtodXN1cy4K
+# MotoWatchdog — Tahap A, minify mati, tidak ada aturan khusus.
