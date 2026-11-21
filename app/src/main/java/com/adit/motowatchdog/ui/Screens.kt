@@ -1,1 +1,326 @@
-cGFja2FnZSBjb20uYWRpdC5tb3Rvd2F0Y2hkb2cudWkKCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLmZvdW5kYXRpb24uYmFja2dyb3VuZAppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5mb3VuZGF0aW9uLmxheW91dC5BcnJhbmdlbWVudAppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5mb3VuZGF0aW9uLmxheW91dC5Db2x1bW4KaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UuZm91bmRhdGlvbi5sYXlvdXQuUm93CmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLmZvdW5kYXRpb24ubGF5b3V0LlNwYWNlcgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5mb3VuZGF0aW9uLmxheW91dC5maWxsTWF4U2l6ZQppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5mb3VuZGF0aW9uLmxheW91dC5maWxsTWF4V2lkdGgKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UuZm91bmRhdGlvbi5sYXlvdXQuaGVpZ2h0CmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLmZvdW5kYXRpb24ubGF5b3V0LnBhZGRpbmcKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UuZm91bmRhdGlvbi5sYXlvdXQuc2l6ZQppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5mb3VuZGF0aW9uLnJlbWVtYmVyU2Nyb2xsU3RhdGUKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UuZm91bmRhdGlvbi52ZXJ0aWNhbFNjcm9sbAppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbC5pY29ucy5JY29ucwppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbC5pY29ucy5maWxsZWQuQXJyb3dCYWNrCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsLmljb25zLmZpbGxlZC5DaGVja0NpcmNsZQppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbC5pY29ucy5maWxsZWQuU2hpZWxkCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLm1hdGVyaWFsLmljb25zLmZpbGxlZC5XYXJuaW5nQW1iZXIKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UubWF0ZXJpYWwzLkJ1dHRvbgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbDMuQnV0dG9uRGVmYXVsdHMKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UubWF0ZXJpYWwzLkNhcmQKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UubWF0ZXJpYWwzLkNhcmREZWZhdWx0cwppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbDMuSWNvbgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbDMuSWNvbkJ1dHRvbgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS5tYXRlcmlhbDMuT3V0bGluZWRCdXR0b24KaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UubWF0ZXJpYWwzLlRleHQKaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UubWF0ZXJpYWwzLlRleHRCdXR0b24KaW1wb3J0IGFuZHJvaWR4LmNvbXBvc2UucnVudGltZS5Db21wb3NhYmxlCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLkFsaWdubWVudAppbXBvcnQgYW5kcm9pZHguY29tcG9zZS51aS5Nb2RpZmllcgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS51aS5ncmFwaGljcy5Db2xvcgppbXBvcnQgYW5kcm9pZHguY29tcG9zZS51aS50ZXh0LmZvbnQuRm9udFdlaWdodAppbXBvcnQgYW5kcm9pZHguY29tcG9zZS51aS51bml0LmRwCmltcG9ydCBhbmRyb2lkeC5jb21wb3NlLnVpLnVuaXQuc3AKaW1wb3J0IGNvbS5hZGl0Lm1vdG93YXRjaGRvZy5kYXRhLldhdGNoRXZlbnQKaW1wb3J0IGNvbS5hZGl0Lm1vdG93YXRjaGRvZy5kYXRhLldhdGNoU3RhdHVzCmltcG9ydCBqYXZhLnRleHQuU2ltcGxlRGF0ZUZvcm1hdAppbXBvcnQgamF2YS51dGlsLkRhdGUKaW1wb3J0IGphdmEudXRpbC5Mb2NhbGUKCnByaXZhdGUgZnVuIGZvcm1hdFRpbWUodGltZXN0YW1wOiBMb25nKTogU3RyaW5nID0KICAgIFNpbXBsZURhdGVGb3JtYXQoIkhIOm1tIiwgTG9jYWxlKCJpZCIpKS5mb3JtYXQoRGF0ZSh0aW1lc3RhbXApKQoKcHJpdmF0ZSBmdW4gZm9ybWF0RGF0ZVRpbWUodGltZXN0YW1wOiBMb25nKTogU3RyaW5nID0KICAgIFNpbXBsZURhdGVGb3JtYXQoImRkIE1NTSBISDptbSIsIExvY2FsZSgiaWQiKSkuZm9ybWF0KERhdGUodGltZXN0YW1wKSkKCnByaXZhdGUgZnVuIGV2ZW50TGFiZWwodHlwZTogU3RyaW5nKTogU3RyaW5nID0gd2hlbiAodHlwZSkgewogICAgIkxPT1BfVEVSREVURUtTSSIgLT4gIkxvb3AgdGVyZGV0ZWtzaSIKICAgICJMT09QX0JFUkhFTlRJIiAtPiAiTG9vcCBiZXJoZW50aSIKICAgICJTSElaVUtVX01BVEkiIC0+ICJTaGl6dWt1IG1hdGkiCiAgICBlbHNlIC0+IHR5cGUKfQoKLyoqIExheWFyIHV0YW1hIOKAlCBzYXR1IGxheWFyLCBsYW5nc3VuZyB0ZXJsaWhhdCB0ZW5hbmcgYXRhdSBtdXRlci4gKi8KQENvbXBvc2FibGUKZnVuIE1haW5TY3JlZW4oCiAgICBzdGF0dXM6IFdhdGNoU3RhdHVzLAogICAgaGlzdG9yeTogTGlzdDxXYXRjaEV2ZW50PiwKICAgIGd1YXJkRW5hYmxlZDogQm9vbGVhbiwKICAgIG9uVG9nZ2xlR3VhcmQ6IChCb29sZWFuKSAtPiBVbml0LAogICAgb25BY3RpdmF0ZVNoaXp1a3U6ICgpIC0+IFVuaXQsCiAgICBvbk9wZW5NZWRpYVNldHRpbmdzOiAoKSAtPiBVbml0LAogICAgb25TaG93SGlzdG9yeTogKCkgLT4gVW5pdAopIHsKICAgIENvbHVtbigKICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyCiAgICAgICAgICAgIC5maWxsTWF4U2l6ZSgpCiAgICAgICAgICAgIC52ZXJ0aWNhbFNjcm9sbChyZW1lbWJlclNjcm9sbFN0YXRlKCkpCiAgICApIHsKICAgICAgICAvLyBIZWFkZXIKICAgICAgICBSb3coCiAgICAgICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIKICAgICAgICAgICAgICAgIC5maWxsTWF4V2lkdGgoKQogICAgICAgICAgICAgICAgLmJhY2tncm91bmQoVGVhbERhcmspCiAgICAgICAgICAgICAgICAucGFkZGluZygxNi5kcCksCiAgICAgICAgICAgIHZlcnRpY2FsQWxpZ25tZW50ID0gQWxpZ25tZW50LkNlbnRlclZlcnRpY2FsbHkKICAgICAgICApIHsKICAgICAgICAgICAgSWNvbigKICAgICAgICAgICAgICAgIGltYWdlVmVjdG9yID0gSWNvbnMuRmlsbGVkLlNoaWVsZCwKICAgICAgICAgICAgICAgIGNvbnRlbnREZXNjcmlwdGlvbiA9IG51bGwsCiAgICAgICAgICAgICAgICB0aW50ID0gQ29sb3IuV2hpdGUsCiAgICAgICAgICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyLnNpemUoMzIuZHApCiAgICAgICAgICAgICkKICAgICAgICAgICAgVGV4dCgKICAgICAgICAgICAgICAgIHRleHQgPSAiTW90b1dhdGNoZG9nIiwKICAgICAgICAgICAgICAgIGNvbG9yID0gQ29sb3IuV2hpdGUsCiAgICAgICAgICAgICAgICBmb250U2l6ZSA9IDI0LnNwLAogICAgICAgICAgICAgICAgZm9udFdlaWdodCA9IEZvbnRXZWlnaHQuQm9sZCwKICAgICAgICAgICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIucGFkZGluZyhzdGFydCA9IDEyLmRwKQogICAgICAgICAgICApCiAgICAgICAgfQoKICAgICAgICBDb2x1bW4obW9kaWZpZXIgPSBNb2RpZmllci5wYWRkaW5nKDE2LmRwKSkgewogICAgICAgICAgICAvLyBLYXJ0dSBzdGF0dXMgYmVzYXIKICAgICAgICAgICAgd2hlbiB7CiAgICAgICAgICAgICAgICAhc3RhdHVzLnNoaXp1a3VSdW5uaW5nIC0+IHsKICAgICAgICAgICAgICAgICAgICBTdGF0dXNDYXJkKAogICAgICAgICAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kID0gV2FybkJhY2tncm91bmQsCiAgICAgICAgICAgICAgICAgICAgICAgIHRleHRDb2xvciA9IFdhcm5UZXh0LAogICAgICAgICAgICAgICAgICAgICAgICBpY29uID0gSWNvbnMuRmlsbGVkLldhcm5pbmdBbWJlciwKICAgICAgICAgICAgICAgICAgICAgICAgdGl0bGUgPSAiU0hJWlVLVSBNQVRJIiwKICAgICAgICAgICAgICAgICAgICAgICAgc3VidGl0bGUgPSAiUGVuamFnYSB0aWRhayBiaXNhIG1lbWJhY2EgQ1BVIE1lZGlhUHJvdmlkZXIuIEFrdGlma2FuIFNoaXp1a3UgZHVsdS4iCiAgICAgICAgICAgICAgICAgICAgKQogICAgICAgICAgICAgICAgICAgIFNwYWNlcihtb2RpZmllciA9IE1vZGlmaWVyLmhlaWdodCgxMi5kcCkpCiAgICAgICAgICAgICAgICAgICAgQnV0dG9uKAogICAgICAgICAgICAgICAgICAgICAgICBvbkNsaWNrID0gb25BY3RpdmF0ZVNoaXp1a3UsCiAgICAgICAgICAgICAgICAgICAgICAgIGNvbG9ycyA9IEJ1dHRvbkRlZmF1bHRzLmJ1dHRvbkNvbG9ycyhjb250YWluZXJDb2xvciA9IFRlYWxEYXJrKSwKICAgICAgICAgICAgICAgICAgICAgICAgbW9kaWZpZXIgPSBNb2RpZmllci5maWxsTWF4V2lkdGgoKQogICAgICAgICAgICAgICAgICAgICkgeyBUZXh0KCJBa3RpZmthbiBTaGl6dWt1IikgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgc3RhdHVzLmxvb3BpbmcgLT4gewogICAgICAgICAgICAgICAgICAgIFN0YXR1c0NhcmQoCiAgICAgICAgICAgICAgICAgICAgICAgIGJhY2tncm91bmQgPSBBbGVydEJhY2tncm91bmQsCiAgICAgICAgICAgICAgICAgICAgICAgIHRleHRDb2xvciA9IEFsZXJ0VGV4dCwKICAgICAgICAgICAgICAgICAgICAgICAgaWNvbiA9IEljb25zLkZpbGxlZC5XYXJuaW5nQW1iZXIsCiAgICAgICAgICAgICAgICAgICAgICAgIHRpdGxlID0gIk1VVEVSISIsCiAgICAgICAgICAgICAgICAgICAgICAgIHN1YnRpdGxlID0gIk1lZGlhUHJvdmlkZXIgQ1BVICR7c3RhdHVzLmNwdT8udG9JbnQoKSA/OiAwfSUsICIgKwogICAgICAgICAgICAgICAgICAgICAgICAgICAgIkJhdGVyYWkgJHtzdGF0dXMudGVtcD8udG9JbnQoKSA/OiAwfcKwQyDigJQgYnVrYSBwZW5nYXR1cmFuIHVudHVrIGZvcmNlLXN0b3AgbWFudWFsLiIKICAgICAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICAgICAgU3BhY2VyKG1vZGlmaWVyID0gTW9kaWZpZXIuaGVpZ2h0KDEyLmRwKSkKICAgICAgICAgICAgICAgICAgICBCdXR0b24oCiAgICAgICAgICAgICAgICAgICAgICAgIG9uQ2xpY2sgPSBvbk9wZW5NZWRpYVNldHRpbmdzLAogICAgICAgICAgICAgICAgICAgICAgICBjb2xvcnMgPSBCdXR0b25EZWZhdWx0cy5idXR0b25Db2xvcnMoY29udGFpbmVyQ29sb3IgPSBBbGVydFRleHQpLAogICAgICAgICAgICAgICAgICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyLmZpbGxNYXhXaWR0aCgpCiAgICAgICAgICAgICAgICAgICAgKSB7IFRleHQoIkJ1a2EgUGVuZ2F0dXJhbiBNZWRpYSBTdG9yYWdlIikgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZWxzZSAtPiB7CiAgICAgICAgICAgICAgICAgICAgU3RhdHVzQ2FyZCgKICAgICAgICAgICAgICAgICAgICAgICAgYmFja2dyb3VuZCA9IENhbG1CYWNrZ3JvdW5kLAogICAgICAgICAgICAgICAgICAgICAgICB0ZXh0Q29sb3IgPSBDYWxtVGV4dCwKICAgICAgICAgICAgICAgICAgICAgICAgaWNvbiA9IEljb25zLkZpbGxlZC5DaGVja0NpcmNsZSwKICAgICAgICAgICAgICAgICAgICAgICAgdGl0bGUgPSAiVEVOQU5HIiwKICAgICAgICAgICAgICAgICAgICAgICAgc3VidGl0bGUgPSAiTWVkaWFQcm92aWRlciBDUFUgJHtzdGF0dXMuY3B1Py50b0ludCgpID86IDB9JSwgIiArCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAiQmF0ZXJhaSAke3N0YXR1cy50ZW1wPy50b0ludCgpID86IDB9wrBDIgogICAgICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgU3BhY2VyKG1vZGlmaWVyID0gTW9kaWZpZXIuaGVpZ2h0KDE2LmRwKSkKCiAgICAgICAgICAgIC8vIFRpZ2Ega2FydHUga2VjaWw6IENQVSwgU3VodSwgU2hpenVrdQogICAgICAgICAgICBSb3coCiAgICAgICAgICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyLmZpbGxNYXhXaWR0aCgpLAogICAgICAgICAgICAgICAgaG9yaXpvbnRhbEFycmFuZ2VtZW50ID0gQXJyYW5nZW1lbnQuc3BhY2VkQnkoOC5kcCkKICAgICAgICAgICAgKSB7CiAgICAgICAgICAgICAgICBTdGF0Q2FyZCgKICAgICAgICAgICAgICAgICAgICBsYWJlbCA9ICJDUFUiLAogICAgICAgICAgICAgICAgICAgIHZhbHVlID0gaWYgKHN0YXR1cy5jcHUgIT0gbnVsbCkgIiR7c3RhdHVzLmNwdS50b0ludCgpfSUiIGVsc2UgIuKAlCIsCiAgICAgICAgICAgICAgICAgICAgbW9kaWZpZXIgPSBNb2RpZmllci53ZWlnaHQoMWYpCiAgICAgICAgICAgICAgICApCiAgICAgICAgICAgICAgICBTdGF0Q2FyZCgKICAgICAgICAgICAgICAgICAgICBsYWJlbCA9ICJTdWh1IiwKICAgICAgICAgICAgICAgICAgICB2YWx1ZSA9IGlmIChzdGF0dXMudGVtcCAhPSBudWxsKSAiJHtzdGF0dXMudGVtcC50b0ludCgpfcKwQyIgZWxzZSAi4oCUIiwKICAgICAgICAgICAgICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyLndlaWdodCgxZikKICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgIFN0YXRDYXJkKAogICAgICAgICAgICAgICAgICAgIGxhYmVsID0gIlNoaXp1a3UiLAogICAgICAgICAgICAgICAgICAgIHZhbHVlID0gaWYgKHN0YXR1cy5zaGl6dWt1UnVubmluZyAmJiBzdGF0dXMuc2hpenVrdUdyYW50ZWQpICJBa3RpZiIgZWxzZSAiTWF0aSIsCiAgICAgICAgICAgICAgICAgICAgbW9kaWZpZXIgPSBNb2RpZmllci53ZWlnaHQoMWYpCiAgICAgICAgICAgICAgICApCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIFNwYWNlcihtb2RpZmllciA9IE1vZGlmaWVyLmhlaWdodCgxNi5kcCkpCgogICAgICAgICAgICAvLyBSaXdheWF0IHRlcmFraGlyCiAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICB0ZXh0ID0gIlJpd2F5YXQgVGVyYWtoaXIiLAogICAgICAgICAgICAgICAgZm9udFNpemUgPSAxOC5zcCwKICAgICAgICAgICAgICAgIGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LkJvbGQKICAgICAgICAgICAgKQogICAgICAgICAgICBpZiAoaGlzdG9yeS5pc0VtcHR5KCkpIHsKICAgICAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICAgICAgdGV4dCA9ICJCZWx1bSBhZGEga2VqYWRpYW4uIFBlbmphZ2EgbXVsYWkgbWVuY2F0YXQgc2V0ZWxhaCBjZWsgcGVydGFtYS4iLAogICAgICAgICAgICAgICAgICAgIGNvbG9yID0gTXV0ZWRUZXh0LAogICAgICAgICAgICAgICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIucGFkZGluZyh0b3AgPSA4LmRwKQogICAgICAgICAgICAgICAgKQogICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAgICAgaGlzdG9yeS50YWtlKDMpLmZvckVhY2ggeyBldmVudCAtPgogICAgICAgICAgICAgICAgICAgIEhpc3RvcnlSb3coZXZlbnQpCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICAgICAgVGV4dEJ1dHRvbihvbkNsaWNrID0gb25TaG93SGlzdG9yeSkgeyBUZXh0KCJMaWhhdCBzZW11YSIpIH0KCiAgICAgICAgICAgIFNwYWNlcihtb2RpZmllciA9IE1vZGlmaWVyLmhlaWdodCg4LmRwKSkKCiAgICAgICAgICAgIC8vIFNha2xhciBwZW5qYWdhCiAgICAgICAgICAgIEJ1dHRvbigKICAgICAgICAgICAgICAgIG9uQ2xpY2sgPSB7IG9uVG9nZ2xlR3VhcmQoIWd1YXJkRW5hYmxlZCkgfSwKICAgICAgICAgICAgICAgIGNvbG9ycyA9IEJ1dHRvbkRlZmF1bHRzLmJ1dHRvbkNvbG9ycygKICAgICAgICAgICAgICAgICAgICBjb250YWluZXJDb2xvciA9IGlmIChndWFyZEVuYWJsZWQpIFRlYWxEYXJrIGVsc2UgQ29sb3IuR3JheQogICAgICAgICAgICAgICAgKSwKICAgICAgICAgICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIuZmlsbE1heFdpZHRoKCkKICAgICAgICAgICAgKSB7CiAgICAgICAgICAgICAgICBUZXh0KGlmIChndWFyZEVuYWJsZWQpICJQZW5qYWdhIEFrdGlmIiBlbHNlICJQZW5qYWdhIE1hdGkiKQogICAgICAgICAgICB9CiAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICB0ZXh0ID0gaWYgKGd1YXJkRW5hYmxlZCkgewogICAgICAgICAgICAgICAgICAgICJQZW5qYWdhIGphbGFuIGRpIGxhdGFyIGJlbGFrYW5nLCBjZWsgdGlhcCAzMCBkZXRpay4iCiAgICAgICAgICAgICAgICB9IGVsc2UgewogICAgICAgICAgICAgICAgICAgICJQZW5qYWdhIG1hdGkuIE1lZGlhUHJvdmlkZXIgdGlkYWsgZGlwYW50YXUuIgogICAgICAgICAgICAgICAgfSwKICAgICAgICAgICAgICAgIGNvbG9yID0gTXV0ZWRUZXh0LAogICAgICAgICAgICAgICAgbW9kaWZpZXIgPSBNb2RpZmllci5wYWRkaW5nKHRvcCA9IDguZHApCiAgICAgICAgICAgICkKICAgICAgICB9CiAgICB9Cn0KCkBDb21wb3NhYmxlCnByaXZhdGUgZnVuIFN0YXR1c0NhcmQoCiAgICBiYWNrZ3JvdW5kOiBDb2xvciwKICAgIHRleHRDb2xvcjogQ29sb3IsCiAgICBpY29uOiBhbmRyb2lkeC5jb21wb3NlLnVpLmdyYXBoaWNzLnZlY3Rvci5JbWFnZVZlY3RvciwKICAgIHRpdGxlOiBTdHJpbmcsCiAgICBzdWJ0aXRsZTogU3RyaW5nCikgewogICAgQ2FyZCgKICAgICAgICBjb2xvcnMgPSBDYXJkRGVmYXVsdHMuY2FyZENvbG9ycyhjb250YWluZXJDb2xvciA9IGJhY2tncm91bmQpLAogICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIuZmlsbE1heFdpZHRoKCkKICAgICkgewogICAgICAgIFJvdygKICAgICAgICAgICAgbW9kaWZpZXIgPSBNb2RpZmllci5wYWRkaW5nKDE2LmRwKSwKICAgICAgICAgICAgdmVydGljYWxBbGlnbm1lbnQgPSBBbGlnbm1lbnQuQ2VudGVyVmVydGljYWxseQogICAgICAgICkgewogICAgICAgICAgICBJY29uKAogICAgICAgICAgICAgICAgaW1hZ2VWZWN0b3IgPSBpY29uLAogICAgICAgICAgICAgICAgY29udGVudERlc2NyaXB0aW9uID0gbnVsbCwKICAgICAgICAgICAgICAgIHRpbnQgPSB0ZXh0Q29sb3IsCiAgICAgICAgICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyLnNpemUoNDAuZHApCiAgICAgICAgICAgICkKICAgICAgICAgICAgQ29sdW1uKG1vZGlmaWVyID0gTW9kaWZpZXIucGFkZGluZyhzdGFydCA9IDEyLmRwKSkgewogICAgICAgICAgICAgICAgVGV4dCh0ZXh0ID0gdGl0bGUsIGNvbG9yID0gdGV4dENvbG9yLCBmb250U2l6ZSA9IDI2LnNwLCBmb250V2VpZ2h0ID0gRm9udFdlaWdodC5Cb2xkKQogICAgICAgICAgICAgICAgVGV4dCh0ZXh0ID0gc3VidGl0bGUsIGNvbG9yID0gdGV4dENvbG9yLCBmb250U2l6ZSA9IDE0LnNwKQogICAgICAgICAgICB9CiAgICAgICAgfQogICAgfQp9CgpAQ29tcG9zYWJsZQpwcml2YXRlIGZ1biBTdGF0Q2FyZChsYWJlbDogU3RyaW5nLCB2YWx1ZTogU3RyaW5nLCBtb2RpZmllcjogTW9kaWZpZXIgPSBNb2RpZmllcikgewogICAgQ2FyZCgKICAgICAgICBjb2xvcnMgPSBDYXJkRGVmYXVsdHMuY2FyZENvbG9ycyhjb250YWluZXJDb2xvciA9IENvbG9yKDB4RkZGNUY1RjUpKSwKICAgICAgICBtb2RpZmllciA9IG1vZGlmaWVyCiAgICApIHsKICAgICAgICBDb2x1bW4oCiAgICAgICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIucGFkZGluZygxMi5kcCksCiAgICAgICAgICAgIGhvcml6b250YWxBbGlnbm1lbnQgPSBBbGlnbm1lbnQuQ2VudGVySG9yaXpvbnRhbGx5CiAgICAgICAgKSB7CiAgICAgICAgICAgIFRleHQodGV4dCA9IGxhYmVsLCBjb2xvciA9IE11dGVkVGV4dCwgZm9udFNpemUgPSAxMy5zcCkKICAgICAgICAgICAgVGV4dCh0ZXh0ID0gdmFsdWUsIGZvbnRTaXplID0gMjAuc3AsIGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LkJvbGQpCiAgICAgICAgfQogICAgfQp9CgpAQ29tcG9zYWJsZQpwcml2YXRlIGZ1biBIaXN0b3J5Um93KGV2ZW50OiBXYXRjaEV2ZW50KSB7CiAgICBSb3coCiAgICAgICAgbW9kaWZpZXIgPSBNb2RpZmllcgogICAgICAgICAgICAuZmlsbE1heFdpZHRoKCkKICAgICAgICAgICAgLnBhZGRpbmcodmVydGljYWwgPSA4LmRwKSwKICAgICAgICBob3Jpem9udGFsQXJyYW5nZW1lbnQgPSBBcnJhbmdlbWVudC5TcGFjZUJldHdlZW4KICAgICkgewogICAgICAgIFRleHQodGV4dCA9ICIke2Zvcm1hdFRpbWUoZXZlbnQudGltZXN0YW1wKX0g4oCUICR7ZXZlbnRMYWJlbChldmVudC50eXBlKX0iKQogICAgICAgIFRleHQodGV4dCA9ICJDUFUgJHtldmVudC5jcHUudG9JbnQoKX0lIiwgY29sb3IgPSBNdXRlZFRleHQpCiAgICB9Cn0KCi8qKiBMYXlhciByaXdheWF0IOKAlCAxMCBrZWphZGlhbiB0ZXJha2hpciwgdGVyYmFydSBkaSBhdGFzLiAqLwpAQ29tcG9zYWJsZQpmdW4gSGlzdG9yeVNjcmVlbihoaXN0b3J5OiBMaXN0PFdhdGNoRXZlbnQ+LCBvbkJhY2s6ICgpIC0+IFVuaXQpIHsKICAgIENvbHVtbihtb2RpZmllciA9IE1vZGlmaWVyLmZpbGxNYXhTaXplKCkpIHsKICAgICAgICBSb3coCiAgICAgICAgICAgIG1vZGlmaWVyID0gTW9kaWZpZXIKICAgICAgICAgICAgICAgIC5maWxsTWF4V2lkdGgoKQogICAgICAgICAgICAgICAgLmJhY2tncm91bmQoVGVhbERhcmspCiAgICAgICAgICAgICAgICAucGFkZGluZyh2ZXJ0aWNhbCA9IDguZHApLAogICAgICAgICAgICB2ZXJ0aWNhbEFsaWdubWVudCA9IEFsaWdubWVudC5DZW50ZXJWZXJ0aWNhbGx5CiAgICAgICAgKSB7CiAgICAgICAgICAgIEljb25CdXR0b24ob25DbGljayA9IG9uQmFjaykgewogICAgICAgICAgICAgICAgSWNvbigKICAgICAgICAgICAgICAgICAgICBpbWFnZVZlY3RvciA9IEljb25zLkZpbGxlZC5BcnJvd0JhY2ssCiAgICAgICAgICAgICAgICAgICAgY29udGVudERlc2NyaXB0aW9uID0gIktlbWJhbGkiLAogICAgICAgICAgICAgICAgICAgIHRpbnQgPSBDb2xvci5XaGl0ZQogICAgICAgICAgICAgICAgKQogICAgICAgICAgICB9CiAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICB0ZXh0ID0gIlJpd2F5YXQiLAogICAgICAgICAgICAgICAgY29sb3IgPSBDb2xvci5XaGl0ZSwKICAgICAgICAgICAgICAgIGZvbnRTaXplID0gMjAuc3AsCiAgICAgICAgICAgICAgICBmb250V2VpZ2h0ID0gRm9udFdlaWdodC5Cb2xkCiAgICAgICAgICAgICkKICAgICAgICB9CiAgICAgICAgQ29sdW1uKAogICAgICAgICAgICBtb2RpZmllciA9IE1vZGlmaWVyCiAgICAgICAgICAgICAgICAucGFkZGluZygxNi5kcCkKICAgICAgICAgICAgICAgIC52ZXJ0aWNhbFNjcm9sbChyZW1lbWJlclNjcm9sbFN0YXRlKCkpCiAgICAgICAgKSB7CiAgICAgICAgICAgIGlmIChoaXN0b3J5LmlzRW1wdHkoKSkgewogICAgICAgICAgICAgICAgVGV4dCh0ZXh0ID0gIkJlbHVtIGFkYSBrZWphZGlhbi4iLCBjb2xvciA9IE11dGVkVGV4dCkKICAgICAgICAgICAgfSBlbHNlIHsKICAgICAgICAgICAgICAgIGhpc3RvcnkuZm9yRWFjaCB7IGV2ZW50IC0+CiAgICAgICAgICAgICAgICAgICAgQ29sdW1uKG1vZGlmaWVyID0gTW9kaWZpZXIucGFkZGluZyh2ZXJ0aWNhbCA9IDguZHApKSB7CiAgICAgICAgICAgICAgICAgICAgICAgIFRleHQoCiAgICAgICAgICAgICAgICAgICAgICAgICAgICB0ZXh0ID0gZXZlbnRMYWJlbChldmVudC50eXBlKSwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGZvbnRXZWlnaHQgPSBGb250V2VpZ2h0LkJvbGQsCiAgICAgICAgICAgICAgICAgICAgICAgICAgICBmb250U2l6ZSA9IDE2LnNwCiAgICAgICAgICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgICAgICAgICAgVGV4dCgKICAgICAgICAgICAgICAgICAgICAgICAgICAgIHRleHQgPSAiJHtmb3JtYXREYXRlVGltZShldmVudC50aW1lc3RhbXApfSDigJQgQ1BVICR7ZXZlbnQuY3B1LnRvSW50KCl9JSwgIiArCiAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgInN1aHUgJHtldmVudC50ZW1wLnRvSW50KCl9wrBDIiwKICAgICAgICAgICAgICAgICAgICAgICAgICAgIGNvbG9yID0gTXV0ZWRUZXh0CiAgICAgICAgICAgICAgICAgICAgICAgICkKICAgICAgICAgICAgICAgICAgICAgICAgaWYgKGV2ZW50Lm5vdGUuaXNOb3RFbXB0eSgpKSB7CiAgICAgICAgICAgICAgICAgICAgICAgICAgICBUZXh0KHRleHQgPSBldmVudC5ub3RlLCBjb2xvciA9IE11dGVkVGV4dCkKICAgICAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgICAgICBTcGFjZXIobW9kaWZpZXIgPSBNb2RpZmllci5oZWlnaHQoMTYuZHApKQogICAgICAgICAgICBPdXRsaW5lZEJ1dHRvbihvbkNsaWNrID0gb25CYWNrLCBtb2RpZmllciA9IE1vZGlmaWVyLmZpbGxNYXhXaWR0aCgpKSB7CiAgICAgICAgICAgICAgICBUZXh0KCJLZW1iYWxpIikKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQo=
+package com.adit.motowatchdog.ui
+
+import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.ArrowBack
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Shield
+import androidx.compose.material.icons.filled.WarningAmber
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.adit.motowatchdog.data.WatchEvent
+import com.adit.motowatchdog.data.WatchStatus
+import java.text.SimpleDateFormat
+import java.util.Date
+import java.util.Locale
+
+private fun formatTime(timestamp: Long): String =
+    SimpleDateFormat("HH:mm", Locale("id")).format(Date(timestamp))
+
+private fun formatDateTime(timestamp: Long): String =
+    SimpleDateFormat("dd MMM HH:mm", Locale("id")).format(Date(timestamp))
+
+private fun eventLabel(type: String): String = when (type) {
+    "LOOP_TERDETEKSI" -> "Loop terdeteksi"
+    "LOOP_BERHENTI" -> "Loop berhenti"
+    "SHIZUKU_MATI" -> "Shizuku mati"
+    else -> type
+}
+
+/** Layar utama — satu layar, langsung terlihat tenang atau muter. */
+@Composable
+fun MainScreen(
+    status: WatchStatus,
+    history: List<WatchEvent>,
+    guardEnabled: Boolean,
+    onToggleGuard: (Boolean) -> Unit,
+    onActivateShizuku: () -> Unit,
+    onOpenMediaSettings: () -> Unit,
+    onShowHistory: () -> Unit
+) {
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .verticalScroll(rememberScrollState())
+    ) {
+        // Header
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(TealDark)
+                .padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Shield,
+                contentDescription = null,
+                tint = Color.White,
+                modifier = Modifier.size(32.dp)
+            )
+            Text(
+                text = "MotoWatchdog",
+                color = Color.White,
+                fontSize = 24.sp,
+                fontWeight = FontWeight.Bold,
+                modifier = Modifier.padding(start = 12.dp)
+            )
+        }
+
+        Column(modifier = Modifier.padding(16.dp)) {
+            // Kartu status besar
+            when {
+                !status.shizukuRunning -> {
+                    StatusCard(
+                        background = WarnBackground,
+                        textColor = WarnText,
+                        icon = Icons.Filled.WarningAmber,
+                        title = "SHIZUKU MATI",
+                        subtitle = "Penjaga tidak bisa membaca CPU MediaProvider. Aktifkan Shizuku dulu."
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = onActivateShizuku,
+                        colors = ButtonDefaults.buttonColors(containerColor = TealDark),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Aktifkan Shizuku") }
+                }
+                status.looping -> {
+                    StatusCard(
+                        background = AlertBackground,
+                        textColor = AlertText,
+                        icon = Icons.Filled.WarningAmber,
+                        title = "MUTER!",
+                        subtitle = "MediaProvider CPU ${status.cpu?.toInt() ?: 0}%, " +
+                            "Baterai ${status.temp?.toInt() ?: 0}°C — buka pengaturan untuk force-stop manual."
+                    )
+                    Spacer(modifier = Modifier.height(12.dp))
+                    Button(
+                        onClick = onOpenMediaSettings,
+                        colors = ButtonDefaults.buttonColors(containerColor = AlertText),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Buka Pengaturan Media Storage") }
+                }
+                else -> {
+                    StatusCard(
+                        background = CalmBackground,
+                        textColor = CalmText,
+                        icon = Icons.Filled.CheckCircle,
+                        title = "TENANG",
+                        subtitle = "MediaProvider CPU ${status.cpu?.toInt() ?: 0}%, " +
+                            "Baterai ${status.temp?.toInt() ?: 0}°C"
+                    )
+                }
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Tiga kartu kecil: CPU, Suhu, Shizuku
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                StatCard(
+                    label = "CPU",
+                    value = if (status.cpu != null) "${status.cpu.toInt()}%" else "—",
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    label = "Suhu",
+                    value = if (status.temp != null) "${status.temp.toInt()}°C" else "—",
+                    modifier = Modifier.weight(1f)
+                )
+                StatCard(
+                    label = "Shizuku",
+                    value = if (status.shizukuRunning && status.shizukuGranted) "Aktif" else "Mati",
+                    modifier = Modifier.weight(1f)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Riwayat terakhir
+            Text(
+                text = "Riwayat Terakhir",
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+            if (history.isEmpty()) {
+                Text(
+                    text = "Belum ada kejadian. Penjaga mulai mencatat setelah cek pertama.",
+                    color = MutedText,
+                    modifier = Modifier.padding(top = 8.dp)
+                )
+            } else {
+                history.take(3).forEach { event ->
+                    HistoryRow(event)
+                }
+            }
+            TextButton(onClick = onShowHistory) { Text("Lihat semua") }
+
+            Spacer(modifier = Modifier.height(8.dp))
+
+            // Saklar penjaga
+            Button(
+                onClick = { onToggleGuard(!guardEnabled) },
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = if (guardEnabled) TealDark else Color.Gray
+                ),
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text(if (guardEnabled) "Penjaga Aktif" else "Penjaga Mati")
+            }
+            Text(
+                text = if (guardEnabled) {
+                    "Penjaga jalan di latar belakang, cek tiap 30 detik."
+                } else {
+                    "Penjaga mati. MediaProvider tidak dipantau."
+                },
+                color = MutedText,
+                modifier = Modifier.padding(top = 8.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun StatusCard(
+    background: Color,
+    textColor: Color,
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    title: String,
+    subtitle: String
+) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = background),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Row(
+            modifier = Modifier.padding(16.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Icon(
+                imageVector = icon,
+                contentDescription = null,
+                tint = textColor,
+                modifier = Modifier.size(40.dp)
+            )
+            Column(modifier = Modifier.padding(start = 12.dp)) {
+                Text(text = title, color = textColor, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text(text = subtitle, color = textColor, fontSize = 14.sp)
+            }
+        }
+    }
+}
+
+@Composable
+private fun StatCard(label: String, value: String, modifier: Modifier = Modifier) {
+    Card(
+        colors = CardDefaults.cardColors(containerColor = Color(0xFFF5F5F5)),
+        modifier = modifier
+    ) {
+        Column(
+            modifier = Modifier.padding(12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally
+        ) {
+            Text(text = label, color = MutedText, fontSize = 13.sp)
+            Text(text = value, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+@Composable
+private fun HistoryRow(event: WatchEvent) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(vertical = 8.dp),
+        horizontalArrangement = Arrangement.SpaceBetween
+    ) {
+        Text(text = "${formatTime(event.timestamp)} — ${eventLabel(event.type)}")
+        Text(text = "CPU ${event.cpu.toInt()}%", color = MutedText)
+    }
+}
+
+/** Layar riwayat — 10 kejadian terakhir, terbaru di atas. */
+@Composable
+fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(TealDark)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = "Kembali",
+                    tint = Color.White
+                )
+            }
+            Text(
+                text = "Riwayat",
+                color = Color.White,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            if (history.isEmpty()) {
+                Text(text = "Belum ada kejadian.", color = MutedText)
+            } else {
+                history.forEach { event ->
+                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                        Text(
+                            text = eventLabel(event.type),
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = "${formatDateTime(event.timestamp)} — CPU ${event.cpu.toInt()}%, " +
+                                "suhu ${event.temp.toInt()}°C",
+                            color = MutedText
+                        )
+                        if (event.note.isNotEmpty()) {
+                            Text(text = event.note, color = MutedText)
+                        }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                Text("Kembali")
+            }
+        }
+    }
+}
