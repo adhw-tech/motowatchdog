@@ -1,11 +1,18 @@
 package com.adit.motowatchdog.ui
 
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Typography
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.text.TextStyle
+import androidx.compose.ui.text.font.Font
+import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.sp
+import com.adit.motowatchdog.R
 
 /**
  * Palet MotoWatchdog v2 (UI_DESIGN-v2.md) — dua mode, gelap bawaan.
@@ -25,6 +32,36 @@ val GreenMutedDark = Color(0xFFA7B8AC)
 
 val GreenBgLight = Color(0xFFF2F7F3)
 val GreenAccentLight = Color(0xFF15803D)
+
+/**
+ * Huruf v2 (UI_DESIGN-v2.md, V2-2): Outfit untuk judul dan angka besar,
+ * Red Hat Mono untuk angka CPU/suhu supaya rata dan gampang dibaca sekilas.
+ * File TTF ada di res/font (diunduh dari Google Fonts, subset latin).
+ * Isi aplikasi tetap huruf sistem.
+ */
+val OutfitFontFamily = FontFamily(
+    Font(R.font.outfit_regular, FontWeight.Normal),
+    Font(R.font.outfit_bold, FontWeight.Bold)
+)
+
+val RedHatMonoFontFamily = FontFamily(
+    Font(R.font.redhatmono_regular, FontWeight.Normal),
+    Font(R.font.redhatmono_bold, FontWeight.Bold)
+)
+
+private val AppTypography = Typography(
+    displayLarge = TextStyle(fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold),
+    displayMedium = TextStyle(fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold),
+    headlineLarge = TextStyle(fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold),
+    headlineMedium = TextStyle(fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold),
+    headlineSmall = TextStyle(fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold),
+    titleLarge = TextStyle(
+        fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 22.sp
+    ),
+    titleMedium = TextStyle(
+        fontFamily = OutfitFontFamily, fontWeight = FontWeight.Bold, fontSize = 16.sp
+    )
+)
 
 /** Warna kartu status + kartu kecil + header, mengikuti tema aktif. */
 data class MotoStatusColors(
@@ -93,6 +130,6 @@ fun MotoWatchdogTheme(darkTheme: Boolean = true, content: @Composable () -> Unit
     androidx.compose.runtime.CompositionLocalProvider(
         LocalMotoColors provides statusColors
     ) {
-        MaterialTheme(colorScheme = colors, content = content)
+        MaterialTheme(colorScheme = colors, typography = AppTypography, content = content)
     }
 }

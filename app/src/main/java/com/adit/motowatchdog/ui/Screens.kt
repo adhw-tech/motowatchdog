@@ -17,7 +17,9 @@ import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
 import androidx.compose.material.icons.filled.DarkMode
+import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.LightMode
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Settings
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WarningAmber
@@ -29,6 +31,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationBar
+import androidx.compose.material3.NavigationBarItem
+import androidx.compose.material3.NavigationBarItemDefaults
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
@@ -60,7 +65,18 @@ private fun eventLabel(type: String): String = when (type) {
     "WASPADA" -> "Waspada — CPU tinggi"
     "LOOP_BERHENTI" -> "Loop berhenti"
     "SHIZUKU_MATI" -> "Shizuku mati"
+    "FORCE_STOP" -> "Force-stop MediaProvider"
+    "FORCE_STOP_LIMIT" -> "Batas force-stop tercapai"
+    "TERMINATE" -> "Proses dimatikan"
     else -> type
+}
+
+/** Tujuan navigasi dock bawah (Leaf Tabs, UI_DESIGN-v2.md). */
+enum class ScreenTab {
+    BERANDA,
+    TASK_MANAGER,
+    RIWAYAT,
+    PENGATURAN
 }
 
 /** Layar utama — satu layar, langsung terlihat tenang atau muter. */
@@ -73,7 +89,7 @@ fun MainScreen(
     onToggleGuard: (Boolean) -> Unit,
     onToggleTheme: () -> Unit,
     onActivateShizuku: () -> Unit,
-    onOpenMediaSettings: () -> Unit,
+    onForceStopNow: () -> Unit,
     onShowHistory: () -> Unit,
     onShowSettings: () -> Unit,
     onStopGuard: () -> Unit
@@ -101,6 +117,7 @@ fun MainScreen(
             Text(
                 text = "MotoWatchdog",
                 color = Color.White,
+                fontFamily = OutfitFontFamily,
                 fontSize = 24.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier
@@ -156,14 +173,14 @@ fun MainScreen(
                         subtitle = "MediaProvider CPU ${status.cpu?.toInt() ?: 0}% — " +
                             "${status.dominantThread ?: "?"} mendominasi " +
                             "${status.dominantShare?.toInt() ?: 0}% — " +
-                            "buka pengaturan untuk force-stop manual."
+                            "sedang di-force-stop."
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
-                        onClick = onOpenMediaSettings,
+                        onClick = onForceStopNow,
                         colors = ButtonDefaults.buttonColors(containerColor = colors.alertText),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Buka Pengaturan Media Storage") }
+                    ) { Text("Hentikan Sekarang") }
                 }
                 status.state == WatchState.WASPADA -> {
                     StatusCard(
@@ -221,6 +238,7 @@ fun MainScreen(
             // Riwayat terakhir, bernomor 01–03
             Text(
                 text = "Riwayat Terakhir",
+                fontFamily = OutfitFontFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -273,8 +291,8 @@ fun MainScreen(
                 )
             }
 
-            // Tombol matikan sendiri sementara (V2-1: mematikan service lewat saklar;
-            // menutup aplikasi sepenuhnya datang di V2-2).
+            // Tombol matikan sendiri sementara (V2-2, PRD §4.7): benar-benar
+            // mematikan service + menutup aplikasi (bukan cuma stop sementara).
             TextButton(
                 onClick = onStopGuard,
                 modifier = Modifier.fillMaxWidth()
@@ -346,7 +364,13 @@ private fun StatusCard(
                 modifier = Modifier.size(40.dp)
             )
             Column(modifier = Modifier.padding(start = 12.dp)) {
-                Text(text = title, color = textColor, fontSize = 26.sp, fontWeight = FontWeight.Bold)
+                Text(
+                    text = title,
+                    color = textColor,
+                    fontFamily = OutfitFontFamily,
+                    fontSize = 26.sp,
+                    fontWeight = FontWeight.Bold
+                )
                 Text(text = subtitle, color = textColor, fontSize = 14.sp)
             }
         }
@@ -370,7 +394,12 @@ private fun StatCard(
             horizontalAlignment = Alignment.CenterHorizontally
         ) {
             Text(text = label, color = colors.mutedText, fontSize = 13.sp)
-            Text(text = value, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+            Text(
+                text = value,
+                fontFamily = RedHatMonoFontFamily,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
             if (progress != null) {
                 Spacer(modifier = Modifier.height(6.dp))
                 // Tide Progress: bar tipis yang naik mengikuti CPU.
@@ -395,7 +424,11 @@ private fun HistoryRow(number: Int, event: WatchEvent) {
         horizontalArrangement = Arrangement.SpaceBetween
     ) {
         Text(text = "%02d  ${formatTime(event.timestamp)} — ${eventLabel(event.type)}".format(number))
-        Text(text = "CPU ${event.cpu.toInt()}%", color = colors.mutedText)
+        Text(
+            text = "CPU ${event.cpu.toInt()}%",
+            fontFamily = RedHatMonoFontFamily,
+            color = colors.mutedText
+        )
     }
 }
 
@@ -421,6 +454,7 @@ fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
             Text(
                 text = "Riwayat",
                 color = Color.White,
+                fontFamily = OutfitFontFamily,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -466,14 +500,16 @@ fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
     }
 }
 
-/** Layar Pengaturan — tema, Shizuku, ambang deteksi (info), Tentang. */
+/** Layar Pengaturan — tema, Shizuku, baterai, ambang deteksi (info), Tentang. */
 @Composable
 fun SettingsScreen(
     darkTheme: Boolean,
     shizukuRunning: Boolean,
     shizukuGranted: Boolean,
+    batteryOptimizationIgnored: Boolean,
     onToggleTheme: (Boolean) -> Unit,
     onOpenShizuku: () -> Unit,
+    onRequestBatteryOptimization: () -> Unit,
     onStopGuard: () -> Unit,
     onBack: () -> Unit
 ) {
@@ -496,6 +532,7 @@ fun SettingsScreen(
             Text(
                 text = "Pengaturan",
                 color = Color.White,
+                fontFamily = OutfitFontFamily,
                 fontSize = 20.sp,
                 fontWeight = FontWeight.Bold
             )
@@ -508,7 +545,7 @@ fun SettingsScreen(
         ) {
             // Tampilan
             Column {
-                Text(text = "Tampilan", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Tampilan", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -536,7 +573,7 @@ fun SettingsScreen(
 
             // Shizuku
             Column {
-                Text(text = "Shizuku", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Shizuku", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
                     text = "Status: " +
@@ -560,9 +597,40 @@ fun SettingsScreen(
                 ) { Text("Buka Shizuku") }
             }
 
+            // Baterai (V2-2, PRD §4.6): lewati optimasi baterai supaya
+            // service tidak dimatikan sistem saat HP tidur.
+            Column {
+                Text(
+                    text = "Baterai",
+                    fontFamily = OutfitFontFamily,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Optimasi baterai: " +
+                        if (batteryOptimizationIgnored) {
+                            "sudah dilewati — penjaga tidak dimatikan sistem"
+                        } else {
+                            "masih aktif — penjaga bisa dimatikan sistem saat tidur"
+                        },
+                    fontSize = 14.sp
+                )
+                if (!batteryOptimizationIgnored) {
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = onRequestBatteryOptimization,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        ),
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Minta Lewati Optimasi Baterai") }
+                }
+            }
+
             // Ambang deteksi — V2-1: tampil sebagai info (belum bisa diubah).
             Column {
-                Text(text = "Ambang Deteksi", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Ambang Deteksi", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(text = "CPU proses di atas 80%", fontSize = 14.sp)
                 Text(text = "Thread dominan ≥ 70% dari CPU proses", fontSize = 14.sp)
@@ -578,9 +646,9 @@ fun SettingsScreen(
 
             // Tentang
             Column {
-                Text(text = "Tentang", fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                Text(text = "Tentang", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = "MotoWatchdog 2.0-v2-1", fontSize = 14.sp)
+                Text(text = "MotoWatchdog 2.0-v2-2", fontSize = 14.sp)
                 Text(text = "Dibuat oleh adhw", fontSize = 14.sp)
                 Text(
                     text = "Penjaga MediaProvider untuk Motorola Moto G86 Power. " +
@@ -597,6 +665,41 @@ fun SettingsScreen(
             ) {
                 Text("Matikan Penjaga")
             }
+        }
+    }
+}
+
+/**
+ * Dock bawah (Leaf Tabs, UI_DESIGN-v2.md): navigasi Beranda / Task Manager /
+ * Riwayat / Pengaturan. Tetap di bawah di semua layar, yang aktif ditandai
+ * aksen hijau. Ini yang bikin V2-2 kelihatan beda dari v1.
+ */
+@Composable
+fun BottomDock(current: ScreenTab, onSelect: (ScreenTab) -> Unit) {
+    val colors = LocalMotoColors.current
+    val items = listOf(
+        Triple(ScreenTab.BERANDA, "Beranda", Icons.Filled.Shield),
+        Triple(ScreenTab.TASK_MANAGER, "Task Manager", Icons.Filled.List),
+        Triple(ScreenTab.RIWAYAT, "Riwayat", Icons.Filled.History),
+        Triple(ScreenTab.PENGATURAN, "Pengaturan", Icons.Filled.Settings)
+    )
+    NavigationBar(containerColor = colors.headerBackground) {
+        items.forEach { (tab, label, icon) ->
+            NavigationBarItem(
+                selected = current == tab,
+                onClick = { onSelect(tab) },
+                icon = {
+                    Icon(imageVector = icon, contentDescription = label)
+                },
+                label = { Text(text = label, fontSize = 11.sp) },
+                colors = NavigationBarItemDefaults.colors(
+                    selectedIconColor = GreenHighlight,
+                    selectedTextColor = GreenHighlight,
+                    unselectedIconColor = Color.White.copy(alpha = 0.6f),
+                    unselectedTextColor = Color.White.copy(alpha = 0.6f),
+                    indicatorColor = GreenAccent.copy(alpha = 0.25f)
+                )
+            )
         }
     }
 }
