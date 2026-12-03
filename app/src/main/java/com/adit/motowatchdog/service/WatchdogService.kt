@@ -39,9 +39,9 @@ import kotlinx.coroutines.runBlocking
  * TENANG / WASPADA (CPU tinggi, pola belum lengkap) / MUTER! (pola lengkap).
  * Aturan keras: tidak pernah TENANG saat CPU > 80% menetap, apa pun suhunya.
  *
- * V2-1: kalau pola lengkap, kirim notifikasi saja — TIDAK force-stop
- * (force-stop otomatis itu V2-2). Tombol di kartu MUTER! membuka halaman
- * info aplikasi Media Storage untuk force-stop manual.
+ * V2-2: kalau pola lengkap, force-stop otomatis lewat Shizuku
+ * (PRD v2 §4.4, maks 3x per jam), catat ke riwayat, kirim notifikasi.
+ * Tombol di kartu MUTER! tetap ada untuk force-stop manual.
  */
 class WatchdogService : Service() {
 
@@ -50,6 +50,7 @@ class WatchdogService : Service() {
         private const val NOTIF_ID = 1
         private const val ALERT_NOTIF_ID = 2
         private const val WASPADA_NOTIF_ID = 3
+        private const val FORCE_STOP_NOTIF_ID = 4
         private const val CHANNEL_STATUS = "watchdog_status"
         private const val CHANNEL_ALERT = "watchdog_alert"
         private const val CHECK_INTERVAL_MS = 30_000L
@@ -59,6 +60,9 @@ class WatchdogService : Service() {
         private const val PATTERN_SAMPLES_NEEDED = 2
         /** Di bawah ini loop dianggap berhenti. */
         private const val LOOP_STOPPED_CPU = 20f
+        /** Batas force-stop otomatis per jam (PRD v2 §4.4). */
+        private const val FORCE_STOP_MAX_PER_HOUR = 3
+        private const val FORCE_STOP_WINDOW_MS = 3_600_000L
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -91,6 +95,11 @@ class WatchdogService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
+            // "Matikan Penjaga" (PRD §4.7): cabut semua notifikasi, matikan service.
+            notificationManager().cancel(ALERT_NOTIF_ID)
+            notificationManager().cancel(WASPADA_NOTIF_ID)
+            notificationManager().cancel(FORCE_STOP_NOTIF_ID)
+            stopForeground(STOP_FOREGROUND_REMOVE)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -101,6 +110,8 @@ class WatchdogService : Service() {
 
     override fun onDestroy() {
         scope.cancel()
+        notificationManager().cancel(ALERT_NOTIF_ID)
+        notificationManager().cancel(WASPADA_NOTIF_ID)
         super.onDestroy()
     }
 
@@ -298,6 +309,8 @@ class WatchdogService : Service() {
                     threadShare = dominantShare
                 )
                 sendMuterAlert(cpu, dominantThread, dominantShare)
+                // V2-2: langsung force-stop otomatis (PRD §4.4).
+                autoForceStop(cpu, temp, dominantThread, dominantShare)
             } else if (state == WatchState.WASPADA && prevState == WatchState.TENANG) {
                 repo.log(
                     "WASPADA", cpu, temp,
@@ -341,7 +354,7 @@ class WatchdogService : Service() {
             .setContentTitle("MediaProvider lagi muter")
             .setContentText(
                 "CPU ${cpu.toInt()}%$threadText. " +
-                    "Buka MotoWatchdog untuk force-stop manual."
+                    "MotoWatchdog akan force-stop."
             )
             .setContentIntent(openAppIntent())
             .setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -366,6 +379,64 @@ class WatchdogService : Service() {
             .setAutoCancel(true)
             .build()
         notificationManager().notify(WASPADA_NOTIF_ID, notification)
+    }
+
+    /**
+     * Force-stop otomatis saat MUTER! (PRD v2 §4.4).
+     * Hanya target MediaProvider, tidak pernah proses lain.
+     * Batas 3x per jam: kalau sudah 3x dan loop masih kambuh, berhenti
+     * force-stop dan minta Adit cek manual (tombol ada di kartu MUTER!).
+     */
+    private suspend fun autoForceStop(
+        cpu: Float, temp: Float, thread: String?, share: Float?
+    ) {
+        val now = System.currentTimeMillis()
+        val used = repo.countSince("FORCE_STOP", now - FORCE_STOP_WINDOW_MS)
+        if (used >= FORCE_STOP_MAX_PER_HOUR) {
+            repo.log(
+                "FORCE_STOP_LIMIT", cpu, temp,
+                "Loop kambuh terus — sudah $FORCE_STOP_MAX_PER_HOUR" +
+                    "x force-stop dalam 1 jam, perlu dicek manual",
+                threadName = thread,
+                threadShare = share
+            )
+            val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
+                .setSmallIcon(android.R.drawable.ic_dialog_alert)
+                .setContentTitle("Loop kambuh terus")
+                .setContentText(
+                    "Sudah $FORCE_STOP_MAX_PER_HOUR" +
+                        "x force-stop dalam 1 jam. Buka aplikasi untuk hentikan manual."
+                )
+                .setContentIntent(openAppIntent())
+                .setAutoCancel(true)
+                .build()
+            notificationManager().notify(FORCE_STOP_NOTIF_ID, notification)
+            return
+        }
+        val ok = ShizukuManager.forceStop(ShizukuManager.TARGET_PACKAGE)
+        if (ok) {
+            repo.log(
+                "FORCE_STOP", cpu, temp,
+                "Force-stop otomatis MediaProvider (ke-${used + 1} dalam 1 jam)",
+                threadName = thread,
+                threadShare = share
+            )
+            val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
+                .setSmallIcon(android.R.drawable.ic_dialog_info)
+                .setContentTitle("Loop dihentikan otomatis")
+                .setContentText("MediaProvider di-force-stop. Mengawasi apakah kambuh lagi.")
+                .setContentIntent(openAppIntent())
+                .setAutoCancel(true)
+                .build()
+            notificationManager().notify(FORCE_STOP_NOTIF_ID, notification)
+        } else {
+            repo.log(
+                "FORCE_STOP", cpu, temp,
+                "Force-stop otomatis GAGAL — perintah tidak jalan",
+                threadName = thread,
+                threadShare = share
+            )
+        }
     }
 
     private fun sendLoopStopped(cpu: Float, temp: Float) {
