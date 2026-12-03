@@ -1,5 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="teal_dark">#00695C</color>
-    <color name="teal">#00897B</color>
+    <!-- Latar ikon launcher: warna latar asli artwork batwing (diukur dari piksel
+         terbanyak artwork). Beda 2 angka dari #0A1F14 di dokumen desain — tidak
+         terlihat bedanya, tapi warna yang sama persis menghilangkan garis tepi
+         di antara foreground dan background ikon adaptif. -->
+    <color name="launcher_bg">#081D16</color>
 </resources>
