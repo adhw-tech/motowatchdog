@@ -23,6 +23,7 @@ import androidx.lifecycle.lifecycleScope
 import com.adit.motowatchdog.service.WatchdogService
 import com.adit.motowatchdog.ui.BottomDock
 import com.adit.motowatchdog.ui.HistoryScreen
+import com.adit.motowatchdog.ui.IsolatedFilesScreen
 import com.adit.motowatchdog.ui.MainScreen
 import com.adit.motowatchdog.ui.MotoWatchdogTheme
 import com.adit.motowatchdog.ui.ScreenTab
@@ -45,6 +46,14 @@ class MainActivity : ComponentActivity() {
         ActivityResultContracts.RequestPermission()
     ) { startGuardIfEnabled() }
 
+    /**
+     * Izin baca media (V2-3, kartu tersangka): foto + video, Android 13+.
+     * Hasil dibaca saat loadSuspects; kalau ditolak, kartu berkata jujur.
+     */
+    private val mediaPermissionLauncher = registerForActivityResult(
+        ActivityResultContracts.RequestMultiplePermissions()
+    ) { /* tidak ada aksi langsung */ }
+
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         Shizuku.addRequestPermissionResultListener(permissionListener)
@@ -57,6 +66,20 @@ class MainActivity : ComponentActivity() {
                 val history by viewModel.history.collectAsState()
                 val guardEnabled by viewModel.guardEnabled.collectAsState()
                 var tab by remember { mutableStateOf(ScreenTab.BERANDA) }
+
+                // Kartu tersangka + file diisolasi (V2-3).
+                val lastLoopTime by viewModel.lastLoopTime.collectAsState()
+                val suspects by viewModel.suspects.collectAsState()
+                val suspectsLoading by viewModel.suspectsLoading.collectAsState()
+                val suspectsError by viewModel.suspectsError.collectAsState()
+                val isolatedFiles by viewModel.isolatedFiles.collectAsState()
+                val isolating by viewModel.isolating.collectAsState()
+                var showIsolated by remember { mutableStateOf(false) }
+                LaunchedEffect(tab, lastLoopTime) {
+                    if (tab == ScreenTab.BERANDA) {
+                        viewModel.loadSuspects()
+                    }
+                }
 
                 // Task Manager: muat daftar proses tiap kali layarnya dibuka.
                 val processes by viewModel.processes.collectAsState()
@@ -72,13 +95,24 @@ class MainActivity : ComponentActivity() {
 
                 Scaffold(
                     bottomBar = {
-                        BottomDock(current = tab, onSelect = { tab = it })
+                        BottomDock(
+                            current = tab,
+                            onSelect = { tab = it; showIsolated = false }
+                        )
                     }
                 ) { padding ->
                     Box(
                         modifier = Modifier.padding(padding)
                     ) {
-                        when (tab) {
+                        if (showIsolated) {
+                            // Layar File Diisolasi (V2-3) — di luar 4 tab dock.
+                            IsolatedFilesScreen(
+                                files = isolatedFiles,
+                                shizukuActive = status.shizukuRunning && status.shizukuGranted,
+                                onRestore = { viewModel.restoreIsolated(it) },
+                                onBack = { showIsolated = false }
+                            )
+                        } else when (tab) {
                             ScreenTab.BERANDA -> MainScreen(
                                 status = status,
                                 history = history,
@@ -93,7 +127,17 @@ class MainActivity : ComponentActivity() {
                                 onStopGuard = {
                                     viewModel.stopGuardCompletely()
                                     finishAndRemoveTask()
-                                }
+                                },
+                                lastLoopTime = lastLoopTime,
+                                suspects = suspects,
+                                suspectsLoading = suspectsLoading,
+                                suspectsError = suspectsError,
+                                isolatedCount = isolatedFiles.size,
+                                isolating = isolating,
+                                onIsolateSuspect = { viewModel.isolateSuspect(it) },
+                                onDismissSuspect = { viewModel.dismissSuspect(it) },
+                                onShowIsolated = { showIsolated = true },
+                                onRequestMediaPermission = { requestMediaPermissionIfNeeded() }
                             )
                             ScreenTab.TASK_MANAGER -> TaskManagerScreen(
                                 processes = processes,
@@ -159,12 +203,31 @@ class MainActivity : ComponentActivity() {
 
     private fun startGuardIfEnabled() {
         viewModel.refreshShizuku()
+        requestMediaPermissionIfNeeded()
         // Kalau saklar Penjaga masih aktif, jalankan service saat aplikasi dibuka.
         lifecycleScope.launch {
             if (viewModel.guardEnabled.first()) {
                 val intent = android.content.Intent(this@MainActivity, WatchdogService::class.java)
                 ContextCompat.startForegroundService(this@MainActivity, intent)
             }
+        }
+    }
+
+    /**
+     * Minta izin baca foto + video (V2-3, kartu tersangka) — Android 13+.
+     * Sekali saja; kalau ditolak, kartu tersangka berkata jujur di layar.
+     */
+    private fun requestMediaPermissionIfNeeded() {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            ContextCompat.checkSelfPermission(this, Manifest.permission.READ_MEDIA_IMAGES)
+                != PackageManager.PERMISSION_GRANTED
+        ) {
+            mediaPermissionLauncher.launch(
+                arrayOf(
+                    Manifest.permission.READ_MEDIA_IMAGES,
+                    Manifest.permission.READ_MEDIA_VIDEO
+                )
+            )
         }
     }
 }

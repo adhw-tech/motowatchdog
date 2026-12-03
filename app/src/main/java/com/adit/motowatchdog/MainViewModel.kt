@@ -1,13 +1,21 @@
 package com.adit.motowatchdog
 
 import android.app.Application
+import android.app.NotificationChannel
+import android.app.NotificationManager
+import android.content.Context
 import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
+import android.widget.Toast
+import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
+import com.adit.motowatchdog.data.FileScanner
+import com.adit.motowatchdog.data.IsolatedFile
+import com.adit.motowatchdog.data.MediaFile
 import com.adit.motowatchdog.data.SettingsStore
 import com.adit.motowatchdog.data.WatchRepository
 import com.adit.motowatchdog.data.WatchStatus
@@ -23,13 +31,17 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
+/** ID notifikasi "File diisolasi" (V2-3). */
+private const val NOTIF_ISOLATED_ID = 1001
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = WatchRepository.get(application)
 
     val status: StateFlow<WatchStatus> = repo.status
 
-    val history = repo.recentEvents(10)
+    /** Riwayat lengkap (V2-3): semua kejadian di Room, terbaru dulu. */
+    val history = repo.recentEvents(100)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
 
     val guardEnabled: StateFlow<Boolean> = SettingsStore.guardEnabledFlow(application)
@@ -137,6 +149,161 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 else "Force-stop manual GAGAL — perintah tidak jalan"
             )
         }
+    }
+
+    // ---- Kartu tersangka + isolasi file (V2-3, PRD §4.9–§4.10) ----
+    /** Waktu loop terakhir terdeteksi (null kalau belum pernah ada loop sejak V2-3). */
+    val lastLoopTime: StateFlow<Long?> = SettingsStore.lastLoopTimeFlow(application)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), null)
+
+    private val _suspects = MutableStateFlow<List<MediaFile>>(emptyList())
+    val suspects: StateFlow<List<MediaFile>> = _suspects.asStateFlow()
+
+    private val _suspectsLoading = MutableStateFlow(false)
+    val suspectsLoading: StateFlow<Boolean> = _suspectsLoading.asStateFlow()
+
+    private val _suspectsError = MutableStateFlow<String?>(null)
+    val suspectsError: StateFlow<String?> = _suspectsError.asStateFlow()
+
+    /** Path tersangka yang sudah diputuskan (diisolasi / dibiarkan) — sesi ini saja. */
+    private val _dismissedSuspects = MutableStateFlow<Set<String>>(emptySet())
+
+    /** Satu pekerjaan isolasi/kembalikan sedang jalan (tombol dikunci selama itu). */
+    private val _isolating = MutableStateFlow(false)
+    val isolating: StateFlow<Boolean> = _isolating.asStateFlow()
+
+    /** File yang sedang diisolasi, terbaru dulu. */
+    val isolatedFiles = repo.isolatedFiles()
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), emptyList())
+
+    /** Cari file media baru di sekitar waktu loop terakhir. */
+    fun loadSuspects() {
+        val loopTime = lastLoopTime.value ?: return
+        viewModelScope.launch {
+            _suspectsLoading.value = true
+            _suspectsError.value = null
+            try {
+                val found = withContext(Dispatchers.IO) {
+                    FileScanner.querySuspects(getApplication(), loopTime)
+                }
+                _suspects.value = found.filter { it.path !in _dismissedSuspects.value }
+            } catch (e: SecurityException) {
+                _suspectsError.value = "Izin akses media belum diberikan — " +
+                    "kartu tersangka belum bisa tampil."
+                _suspects.value = emptyList()
+            } catch (e: Exception) {
+                _suspectsError.value = "Tidak bisa membaca daftar file media."
+                _suspects.value = emptyList()
+            }
+            _suspectsLoading.value = false
+        }
+    }
+
+    /** "Biarkan": file tidak diisolasi, hilang dari kartu untuk sesi ini. */
+    fun dismissSuspect(file: MediaFile) {
+        _dismissedSuspects.value = _dismissedSuspects.value + file.path
+        _suspects.value = _suspects.value.filter { it.path != file.path }
+    }
+
+    /**
+     * Pindahkan satu tersangka ke folder isolasi (PRD §4.9).
+     * PINDAH, bukan hapus — file utuh dan bisa dikembalikan.
+     * Hanya jalan bila Shizuku aktif; kalau mati, beri tahu dengan jujur.
+     */
+    fun isolateSuspect(file: MediaFile) {
+        viewModelScope.launch {
+            if (_isolating.value) return@launch
+            _isolating.value = true
+            try {
+                if (!ShizukuManager.isRunning() || !ShizukuManager.hasPermission()) {
+                    toast("Shizuku mati — isolasi belum bisa jalan. Aktifkan Shizuku dulu.")
+                    return@launch
+                }
+                val dest = withContext(Dispatchers.IO) {
+                    ShizukuManager.isolateFile(file.path, file.name)
+                }
+                if (dest != null) {
+                    repo.addIsolatedFile(
+                        IsolatedFile(
+                            fileName = file.name,
+                            originalPath = file.path,
+                            isolatedPath = dest,
+                            size = file.size,
+                            isolatedAt = System.currentTimeMillis()
+                        )
+                    )
+                    val statusNow = status.value
+                    repo.log(
+                        "FILE_DIISOLASI",
+                        statusNow.cpu ?: 0f,
+                        statusNow.temp ?: 0f,
+                        "File ${file.name} dipindah ke folder isolasi " +
+                            "(kemungkinan pemicu loop)"
+                    )
+                    notifyIsolated(file.name)
+                    _dismissedSuspects.value = _dismissedSuspects.value + file.path
+                    _suspects.value = _suspects.value.filter { it.path != file.path }
+                    toast("File ${file.name} diisolasi.")
+                } else {
+                    toast("Gagal memindahkan file — coba lagi.")
+                }
+            } finally {
+                _isolating.value = false
+            }
+        }
+    }
+
+    /** Kembalikan file dari isolasi ke lokasi asal (PRD §4.10). */
+    fun restoreIsolated(file: IsolatedFile) {
+        viewModelScope.launch {
+            if (_isolating.value) return@launch
+            _isolating.value = true
+            try {
+                if (!ShizukuManager.isRunning() || !ShizukuManager.hasPermission()) {
+                    toast("Shizuku mati — kembalikan belum bisa jalan. Aktifkan Shizuku dulu.")
+                    return@launch
+                }
+                val ok = withContext(Dispatchers.IO) {
+                    ShizukuManager.restoreFile(file.isolatedPath, file.originalPath)
+                }
+                if (ok) {
+                    repo.removeIsolatedFile(file.id)
+                    val statusNow = status.value
+                    repo.log(
+                        "FILE_DIKEMBALIKAN",
+                        statusNow.cpu ?: 0f,
+                        statusNow.temp ?: 0f,
+                        "File ${file.fileName} dikembalikan ke ${file.originalPath}"
+                    )
+                    toast("File ${file.fileName} dikembalikan.")
+                } else {
+                    toast("Gagal mengembalikan file — coba lagi.")
+                }
+            } finally {
+                _isolating.value = false
+            }
+        }
+    }
+
+    private fun toast(message: String) {
+        Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
+    }
+
+    /** Notifikasi setelah file diisolasi (teks dari UI_DESIGN-v2.md). */
+    private fun notifyIsolated(fileName: String) {
+        val context = getApplication<Application>()
+        val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+        val channel = NotificationChannel(
+            "watchdog_alert", "Peringatan loop", NotificationManager.IMPORTANCE_HIGH
+        )
+        manager.createNotificationChannel(channel)
+        val notification = NotificationCompat.Builder(context, "watchdog_alert")
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("File diisolasi")
+            .setContentText("File $fileName diisolasi, kemungkinan pemicu loop.")
+            .setAutoCancel(true)
+            .build()
+        manager.notify(NOTIF_ISOLATED_ID, notification)
     }
 
     // ---- Baterai (V2-2, PRD §4.6): lewati optimasi baterai ----
