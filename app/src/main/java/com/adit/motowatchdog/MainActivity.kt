@@ -19,6 +19,7 @@ import com.adit.motowatchdog.service.WatchdogService
 import com.adit.motowatchdog.ui.HistoryScreen
 import com.adit.motowatchdog.ui.MainScreen
 import com.adit.motowatchdog.ui.MotoWatchdogTheme
+import com.adit.motowatchdog.ui.SettingsScreen
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import rikka.shizuku.Shizuku
@@ -42,26 +43,42 @@ class MainActivity : ComponentActivity() {
         viewModel.refreshShizuku()
         requestNotificationPermissionIfNeeded()
         setContent {
-            MotoWatchdogTheme {
+            val darkTheme by viewModel.darkTheme.collectAsState()
+            MotoWatchdogTheme(darkTheme = darkTheme) {
                 val status by viewModel.status.collectAsState()
                 val history by viewModel.history.collectAsState()
                 val guardEnabled by viewModel.guardEnabled.collectAsState()
                 var showHistory by remember { mutableStateOf(false) }
+                var showSettings by remember { mutableStateOf(false) }
 
                 if (showHistory) {
                     HistoryScreen(
                         history = history,
                         onBack = { showHistory = false }
                     )
+                } else if (showSettings) {
+                    SettingsScreen(
+                        darkTheme = darkTheme,
+                        shizukuRunning = status.shizukuRunning,
+                        shizukuGranted = status.shizukuGranted,
+                        onToggleTheme = { viewModel.setDarkTheme(it) },
+                        onOpenShizuku = { viewModel.openShizukuApp() },
+                        onStopGuard = { viewModel.setGuard(false) },
+                        onBack = { showSettings = false }
+                    )
                 } else {
                     MainScreen(
                         status = status,
                         history = history,
                         guardEnabled = guardEnabled,
+                        darkTheme = darkTheme,
                         onToggleGuard = { viewModel.setGuard(it) },
+                        onToggleTheme = { viewModel.setDarkTheme(!darkTheme) },
                         onActivateShizuku = { viewModel.requestShizukuPermission() },
                         onOpenMediaSettings = { viewModel.openMediaStorageSettings() },
-                        onShowHistory = { showHistory = true }
+                        onShowHistory = { showHistory = true },
+                        onShowSettings = { showSettings = true },
+                        onStopGuard = { viewModel.setGuard(false) }
                     )
                 }
             }

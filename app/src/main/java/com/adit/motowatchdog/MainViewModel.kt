@@ -29,6 +29,16 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val guardEnabled: StateFlow<Boolean> = SettingsStore.guardEnabledFlow(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    /** Tema gelap bawaan (true); false = terang. Tersimpan di DataStore. */
+    val darkTheme: StateFlow<Boolean> = SettingsStore.darkThemeFlow(application)
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
+
+    fun setDarkTheme(dark: Boolean) {
+        viewModelScope.launch {
+            SettingsStore.setDarkTheme(getApplication(), dark)
+        }
+    }
+
     /** Baca ulang status Shizuku (misalnya setelah kembali dari aplikasi Shizuku). */
     fun refreshShizuku() {
         repo.updateStatus {
