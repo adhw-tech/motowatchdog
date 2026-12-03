@@ -15,6 +15,15 @@ import kotlinx.coroutines.flow.map
 private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(name = "motowatchdog")
 
 /** Status terbaru hasil pantauan, dibagikan ke UI lewat StateFlow. */
+enum class WatchState {
+    /** CPU normal. */
+    TENANG,
+    /** CPU > 80% tapi pola loop belum lengkap (thread dominan < 70% / belum menetap). */
+    WASPADA,
+    /** Pola loop lengkap dan menetap: CPU > 80% dan satu thread ≥ 70%. */
+    MUTER
+}
+
 data class WatchStatus(
     val shizukuRunning: Boolean = false,
     val shizukuGranted: Boolean = false,
@@ -22,18 +31,33 @@ data class WatchStatus(
     val cpu: Float? = null,
     val temp: Float? = null,
     val looping: Boolean = false,
-    val lastCheck: Long = 0L
+    val lastCheck: Long = 0L,
+    /** Status jujur v2 — suhu TIDAK ikut menentukan. */
+    val state: WatchState = WatchState.TENANG,
+    /** Thread dengan CPU terbesar saat cek terakhir, mis. "Thread-18". */
+    val dominantThread: String? = null,
+    /** Pangsa thread dominan dari CPU proses (%), mis. 88. */
+    val dominantShare: Float? = null
 )
 
-/** Saklar Penjaga Aktif/Mati, tersimpan di DataStore. */
+/** Saklar Penjaga Aktif/Mati + pilihan tema, tersimpan di DataStore. */
 object SettingsStore {
     private val GUARD_ENABLED = booleanPreferencesKey("guard_enabled")
+    private val DARK_THEME = booleanPreferencesKey("dark_theme")
 
     fun guardEnabledFlow(context: Context): Flow<Boolean> =
         context.dataStore.data.map { it[GUARD_ENABLED] ?: true }
 
     suspend fun setGuardEnabled(context: Context, enabled: Boolean) {
         context.dataStore.edit { it[GUARD_ENABLED] = enabled }
+    }
+
+    /** Tema gelap bawaan (true); false = terang. Keputusan Adit 3 Des 2026. */
+    fun darkThemeFlow(context: Context): Flow<Boolean> =
+        context.dataStore.data.map { it[DARK_THEME] ?: true }
+
+    suspend fun setDarkTheme(context: Context, dark: Boolean) {
+        context.dataStore.edit { it[DARK_THEME] = dark }
     }
 }
 
@@ -50,14 +74,23 @@ class WatchRepository private constructor(context: Context) {
 
     fun recentEvents(limit: Int = 10): Flow<List<WatchEvent>> = db.eventDao().recent(limit)
 
-    suspend fun log(type: String, cpu: Float, temp: Float, note: String) {
+    suspend fun log(
+        type: String,
+        cpu: Float,
+        temp: Float,
+        note: String,
+        threadName: String? = null,
+        threadShare: Float? = null
+    ) {
         db.eventDao().insert(
             WatchEvent(
                 timestamp = System.currentTimeMillis(),
                 type = type,
                 cpu = cpu,
                 temp = temp,
-                note = note
+                note = note,
+                threadName = threadName,
+                threadShare = threadShare
             )
         )
     }
