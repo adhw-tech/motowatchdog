@@ -6,11 +6,15 @@ import rikka.shizuku.Shizuku
 /**
  * Akses Shizuku (izin tingkat ADB, tanpa root).
  *
- * V2-1 — HANYA BACA. Perintah yang dipakai:
+ * V2-2 — BACA + AKSI. Perintah yang dipakai:
  *  - pidof com.google.android.providers.media.module (cari PID)
  *  - cat /proc/<pid>/stat (baca CPU time proses)
  *  - cat /proc/<pid>/task/<tid>/stat (baca CPU time tiap thread — deteksi pola loop)
- * TIDAK ada force-stop di V2-1. Itu V2-2.
+ *  - am force-stop <package> (hentikan loop / terminate aplikasi — HANYA target
+ *    atau paket yang dipilih Adit di Task Manager, tidak pernah proses lain)
+ *  - kill <pid> (terminate proses tanpa package, dari Task Manager)
+ *  - ps -A -o PID,PCPU,VSZ,NAME (daftar proses untuk Task Manager)
+ * TIDAK ada perintah hapus, tidak ada perintah ubah sistem.
  */
 object ShizukuManager {
 
@@ -18,6 +22,37 @@ object ShizukuManager {
 
     /** Satu thread: TID, nama (comm), dan total CPU time dalam tick. */
     data class ThreadCpu(val tid: Int, val name: String, val ticks: Long)
+
+    /** Satu baris daftar proses Task Manager. */
+    data class ProcessInfo(
+        val pid: Int,
+        val name: String,
+        val cpu: Float,
+        /** Memori virtual (VSZ) dalam KB. */
+        val memKb: Long
+    )
+
+    /**
+     * Proses yang DIKUNCI — tidak boleh di-terminate dari Task Manager.
+     * Kalau proses ini ikut mati, HP bisa error / restart sendiri.
+     * Nama yang sama persis, atau awalan nama (mis. semua zygote).
+     */
+    private val PROTECTED_NAMES = setOf(
+        "init", "zygote", "zygote64", "system_server", "surfaceflinger",
+        "servicemanager", "hwservicemanager", "audioserver", "cameraserver",
+        "netd", "vold", "installd", "keystore", "logd", "lmkd", "storaged",
+        "tombstoned", "ueventd", "watchdogd", "healthd", "adbd",
+        "shizuku_server", "moe.shizuku.privileged.api"
+    )
+
+    /** Benar kalau proses ini dilindungi (juga melindungi aplikasi ini sendiri). */
+    fun isProtected(name: String): Boolean {
+        if (name == "com.adit.motowatchdog") return true
+        if (name in PROTECTED_NAMES) return true
+        return PROTECTED_NAMES.any { protected ->
+            name.startsWith("$protected.") || name.startsWith("$protected:")
+        }
+    }
 
     fun isRunning(): Boolean {
         return try {
@@ -85,6 +120,54 @@ object ShizukuManager {
             result.add(ThreadCpu(tid, name, ticks.first + ticks.second))
         }
         return if (result.isEmpty()) null else result
+    }
+
+    /**
+     * Hentikan satu package dengan force-stop (V2-2, PRD §4.4).
+     * Dipakai untuk MediaProvider saat MUTER!, dan untuk aplikasi yang
+     * dipilih Adit di Task Manager. Kembalikan true kalau perintah jalan.
+     */
+    fun forceStop(packageName: String): Boolean {
+        return runShell("am force-stop $packageName") != null
+    }
+
+    /** Terminate satu proses lewat PID (proses tanpa package, dari Task Manager). */
+    fun killProcess(pid: Int): Boolean {
+        return runShell("kill $pid") != null
+    }
+
+    /**
+     * Daftar semua proses untuk Task Manager (PRD §4.5), urut CPU terbesar.
+     * Coba kolom PCPU dulu; kalau perangkat tidak kenal, coba %CPU.
+     * Kembalikan null kalau Shizuku mati atau daftar tidak bisa dibaca.
+     */
+    fun listProcesses(): List<ProcessInfo>? {
+        // Coba kolom PCPU dulu; kalau kosong (perangkat tidak kenal), coba %CPU.
+        val first = parsePsOutput(runShell("ps -A -o PID,PCPU,VSZ,NAME"))
+        if (!first.isNullOrEmpty()) return first
+        val second = parsePsOutput(runShell("ps -A -o PID,%CPU,VSZ,NAME"))
+        if (!second.isNullOrEmpty()) return second
+        return null
+    }
+
+    /** Parse keluaran ps: 4 kolom PID, CPU%, VSZ, NAME. Null kalau kosong. */
+    private fun parsePsOutput(out: String?): List<ProcessInfo>? {
+        if (out.isNullOrBlank()) return null
+        val result = ArrayList<ProcessInfo>()
+        for (line in out.lines()) {
+            val trimmed = line.trim()
+            if (trimmed.isEmpty() || trimmed.startsWith("PID")) continue
+            // 4 kolom: PID, CPU%, VSZ, NAME (nama bisa mengandung spasi).
+            val parts = trimmed.split("\\s+".toRegex(), 4)
+            if (parts.size < 4) continue
+            val pid = parts[0].toIntOrNull() ?: continue
+            val cpu = parts[1].toFloatOrNull() ?: 0f
+            val memKb = parts[2].toLongOrNull() ?: 0L
+            result.add(ProcessInfo(pid, parts[3], cpu, memKb))
+        }
+        if (result.isEmpty()) return null
+        result.sortByDescending { it.cpu }
+        return result
     }
 
     /**
