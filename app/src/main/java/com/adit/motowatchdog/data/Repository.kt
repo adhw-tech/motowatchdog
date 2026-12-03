@@ -5,6 +5,7 @@ import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.edit
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.preferencesDataStore
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -44,6 +45,8 @@ data class WatchStatus(
 object SettingsStore {
     private val GUARD_ENABLED = booleanPreferencesKey("guard_enabled")
     private val DARK_THEME = booleanPreferencesKey("dark_theme")
+    /** Waktu loop terakhir terdeteksi (V2-3) — kartu tersangka mencari file di sekitar jam ini. */
+    private val LAST_LOOP_TIME = longPreferencesKey("last_loop_time")
 
     fun guardEnabledFlow(context: Context): Flow<Boolean> =
         context.dataStore.data.map { it[GUARD_ENABLED] ?: true }
@@ -58,6 +61,14 @@ object SettingsStore {
 
     suspend fun setDarkTheme(context: Context, dark: Boolean) {
         context.dataStore.edit { it[DARK_THEME] = dark }
+    }
+
+    /** Waktu loop terakhir (null kalau belum pernah ada loop sejak V2-3). */
+    fun lastLoopTimeFlow(context: Context): Flow<Long?> =
+        context.dataStore.data.map { it[LAST_LOOP_TIME] }
+
+    suspend fun setLastLoopTime(context: Context, time: Long) {
+        context.dataStore.edit { it[LAST_LOOP_TIME] = time }
     }
 }
 
@@ -97,6 +108,17 @@ class WatchRepository private constructor(context: Context) {
 
     suspend fun countSince(type: String, since: Long): Int =
         db.eventDao().countSince(type, since)
+
+    /** Daftar file yang sedang diisolasi, terbaru dulu (V2-3, PRD §4.10). */
+    fun isolatedFiles(): Flow<List<IsolatedFile>> = db.isolatedFileDao().all()
+
+    suspend fun addIsolatedFile(file: IsolatedFile) {
+        db.isolatedFileDao().insert(file)
+    }
+
+    suspend fun removeIsolatedFile(id: Long) {
+        db.isolatedFileDao().deleteById(id)
+    }
 
     companion object {
         @Volatile
