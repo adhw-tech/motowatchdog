@@ -15,6 +15,7 @@ import androidx.core.app.NotificationCompat
 import com.adit.motowatchdog.MainActivity
 import com.adit.motowatchdog.data.SettingsStore
 import com.adit.motowatchdog.data.WatchRepository
+import com.adit.motowatchdog.data.WatchState
 import com.adit.motowatchdog.shizuku.ShizukuManager
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -27,11 +28,20 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 
 /**
- * Penjaga latar belakang (foreground service).
+ * Penjaga latar belakang (foreground service) — v2.
  *
- * Cek setiap 30 detik: suhu baterai + CPU MediaProvider lewat Shizuku (baca saja).
- * Pemicu loop: CPU > 80% selama 3 cek berturut-turut (> 1 menit) DAN suhu > 38°C.
- * TAHAP A: kalau pemicu terpenuhi, kirim notifikasi saja — TIDAK force-stop.
+ * Cek setiap 30 detik: suhu baterai (INFO SAJA, bukan syarat) + CPU MediaProvider
+ * + CPU tiap thread-nya lewat Shizuku (baca saja).
+ *
+ * Deteksi loop dengan target ketat (PRD v2 §4.1): pola lengkap kalau
+ * CPU proses > 80% DAN satu thread menyumbang ≥ 70% CPU proses,
+ * pada 2 cek berturut-turut. Mesin status jujur (PRD v2 §4.2):
+ * TENANG / WASPADA (CPU tinggi, pola belum lengkap) / MUTER! (pola lengkap).
+ * Aturan keras: tidak pernah TENANG saat CPU > 80% menetap, apa pun suhunya.
+ *
+ * V2-1: kalau pola lengkap, kirim notifikasi saja — TIDAK force-stop
+ * (force-stop otomatis itu V2-2). Tombol di kartu MUTER! membuka halaman
+ * info aplikasi Media Storage untuk force-stop manual.
  */
 class WatchdogService : Service() {
 
@@ -39,22 +49,27 @@ class WatchdogService : Service() {
         const val ACTION_STOP = "com.adit.motowatchdog.STOP"
         private const val NOTIF_ID = 1
         private const val ALERT_NOTIF_ID = 2
+        private const val WASPADA_NOTIF_ID = 3
         private const val CHANNEL_STATUS = "watchdog_status"
         private const val CHANNEL_ALERT = "watchdog_alert"
         private const val CHECK_INTERVAL_MS = 30_000L
         private const val CPU_THRESHOLD = 80f
-        private const val TEMP_THRESHOLD = 38f
-        /** 3 cek berturut-turut di atas ambang = lebih dari 1 menit. */
-        private const val HIGH_SAMPLES_NEEDED = 3
+        private const val THREAD_SHARE_THRESHOLD = 70f
+        /** Pola lengkap pada 2 cek berturut-turut (PRD v2 §4.1). */
+        private const val PATTERN_SAMPLES_NEEDED = 2
+        /** Di bawah ini loop dianggap berhenti. */
+        private const val LOOP_STOPPED_CPU = 20f
     }
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var repo: WatchRepository
 
+    private var prevPid: Int? = null
     private var prevTicks: Long? = null
     private var prevTimeMs: Long = 0L
-    private var highCount = 0
-    private var loopActive = false
+    private var prevThreadTicks: Map<Int, Long> = emptyMap()
+    private var patternCount = 0
+    private var prevState: WatchState = WatchState.TENANG
     private var shizukuDeadLogged = false
 
     override fun onCreate() {
@@ -111,6 +126,9 @@ class WatchdogService : Service() {
         )
     }
 
+    private fun notificationManager(): NotificationManager =
+        getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+
     private fun statusNotification(text: String): Notification {
         return NotificationCompat.Builder(this, CHANNEL_STATUS)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
@@ -127,15 +145,34 @@ class WatchdogService : Service() {
         return tenths / 10f
     }
 
+    /** Reset semua hitungan deteksi (dipakai saat PID berganti / proses hilang / Shizuku mati). */
+    private fun resetDetectionState() {
+        prevTicks = null
+        prevTimeMs = 0L
+        prevThreadTicks = emptyMap()
+        patternCount = 0
+        prevState = WatchState.TENANG
+    }
+
     private suspend fun checkOnce() {
         val now = System.currentTimeMillis()
         val temp = batteryTempCelsius()
 
         if (!ShizukuManager.isRunning() || !ShizukuManager.hasPermission()) {
+            if (prevState == WatchState.MUTER) {
+                notificationManager().cancel(ALERT_NOTIF_ID)
+            }
+            resetDetectionState()
             repo.updateStatus {
                 it.copy(
                     shizukuRunning = ShizukuManager.isRunning(),
                     shizukuGranted = false,
+                    mediaFound = false,
+                    cpu = null,
+                    state = WatchState.TENANG,
+                    dominantThread = null,
+                    dominantShare = null,
+                    looping = false,
                     lastCheck = now,
                     temp = temp
                 )
@@ -150,82 +187,188 @@ class WatchdogService : Service() {
 
         val pid = ShizukuManager.findMediaProviderPid()
         if (pid == null) {
+            if (prevState == WatchState.MUTER) {
+                notificationManager().cancel(ALERT_NOTIF_ID)
+                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider tidak ditemukan — proses berhenti")
+            }
+            resetDetectionState()
             repo.updateStatus {
                 it.copy(
                     shizukuRunning = true, shizukuGranted = true,
-                    mediaFound = false, cpu = null, temp = temp, lastCheck = now
+                    mediaFound = false, cpu = null, state = WatchState.TENANG,
+                    dominantThread = null, dominantShare = null,
+                    looping = false, temp = temp, lastCheck = now
                 )
             }
             return
         }
         val stat = ShizukuManager.readProcStat(pid)
         if (stat == null) {
+            if (prevState == WatchState.MUTER) {
+                notificationManager().cancel(ALERT_NOTIF_ID)
+                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider tidak bisa dibaca — proses berhenti")
+            }
+            resetDetectionState()
             repo.updateStatus {
                 it.copy(
                     shizukuRunning = true, shizukuGranted = true,
-                    mediaFound = true, cpu = null, temp = temp, lastCheck = now
+                    mediaFound = true, cpu = null, state = WatchState.TENANG,
+                    dominantThread = null, dominantShare = null,
+                    looping = false, temp = temp, lastCheck = now
                 )
             }
             return
         }
 
+        // PID berganti = proses baru (mis. setelah force-stop manual): hitungan lama tidak berlaku.
+        // Proses lama sudah tidak ada = loop lama berhenti.
+        if (prevPid != null && prevPid != pid) {
+            if (prevState == WatchState.MUTER) {
+                notificationManager().cancel(ALERT_NOTIF_ID)
+                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider restart — proses lama berhenti")
+            }
+            prevTicks = null
+            prevTimeMs = 0L
+            prevThreadTicks = emptyMap()
+            patternCount = 0
+            prevState = WatchState.TENANG
+        }
+        prevPid = pid
+
         val ticks = stat.first + stat.second
         var cpu: Float? = null
+        var dominantThread: String? = null
+        var dominantShare: Float? = null
         val prevTicksValue = prevTicks
         if (prevTicksValue != null && prevTimeMs > 0) {
             val deltaSeconds = (now - prevTimeMs) / 1000f
             if (deltaSeconds > 0) {
                 // 100 tick = 1 detik CPU; persen terhadap 1 core.
-                cpu = (ticks - prevTicksValue) / 100f / deltaSeconds * 100f
-                if (cpu < 0f) cpu = 0f
+                var procCpu = (ticks - prevTicksValue) / 100f / deltaSeconds * 100f
+                if (procCpu < 0f) procCpu = 0f
+                cpu = procCpu
+
+                // Pangsa thread: selisih tick tiap thread terhadap selisih tick proses.
+                val threadStats = ShizukuManager.readThreadStats(pid)
+                if (threadStats != null && procCpu > 0f) {
+                    var bestName: String? = null
+                    var bestCpu = 0f
+                    for (t in threadStats) {
+                        val prev = prevThreadTicks[t.tid]
+                        if (prev != null) {
+                            var threadCpu = (t.ticks - prev) / 100f / deltaSeconds * 100f
+                            if (threadCpu < 0f) threadCpu = 0f
+                            if (threadCpu > bestCpu) {
+                                bestCpu = threadCpu
+                                bestName = t.name
+                            }
+                        }
+                    }
+                    if (bestName != null) {
+                        dominantThread = bestName
+                        dominantShare = (bestCpu / procCpu * 100f).coerceIn(0f, 100f)
+                    }
+                }
+                if (threadStats != null) {
+                    prevThreadTicks = threadStats.associate { it.tid to it.ticks }
+                }
             }
         }
         prevTicks = ticks
         prevTimeMs = now
 
+        var state = prevState
         if (cpu != null) {
-            if (cpu > CPU_THRESHOLD) highCount++ else highCount = 0
+            val pattern = cpu > CPU_THRESHOLD &&
+                (dominantShare ?: 0f) >= THREAD_SHARE_THRESHOLD
+            patternCount = if (pattern) patternCount + 1 else 0
+            state = when {
+                cpu > CPU_THRESHOLD && patternCount >= PATTERN_SAMPLES_NEEDED -> WatchState.MUTER
+                cpu > CPU_THRESHOLD -> WatchState.WASPADA
+                else -> WatchState.TENANG
+            }
 
-            if (!loopActive && highCount >= HIGH_SAMPLES_NEEDED && temp > TEMP_THRESHOLD) {
-                loopActive = true
+            // Transisi status -> notifikasi + riwayat (suhu hanya dicatat, bukan syarat).
+            if (state == WatchState.MUTER && prevState != WatchState.MUTER) {
                 repo.log(
                     "LOOP_TERDETEKSI", cpu, temp,
-                    "CPU di atas 80% lebih dari 1 menit, suhu ${temp}°C"
+                    "CPU di atas 80% dan ${dominantThread ?: "?"} " +
+                        "mendominasi ${dominantShare?.toInt() ?: 0}% — pola loop lengkap",
+                    threadName = dominantThread,
+                    threadShare = dominantShare
                 )
-                sendAlert(cpu, temp)
-            } else if (loopActive && cpu < 20f) {
-                loopActive = false
-                highCount = 0
-                repo.log("LOOP_BERHENTI", cpu, temp, "CPU kembali normal")
-                sendLoopStopped(cpu, temp)
+                sendMuterAlert(cpu, dominantThread, dominantShare)
+            } else if (state == WatchState.WASPADA && prevState == WatchState.TENANG) {
+                repo.log(
+                    "WASPADA", cpu, temp,
+                    "CPU di atas 80% tapi pola loop belum lengkap — mengawasi",
+                    threadName = dominantThread,
+                    threadShare = dominantShare
+                )
+                sendWaspadaAlert(cpu, dominantThread, dominantShare)
+            } else if (prevState == WatchState.MUTER && state != WatchState.MUTER) {
+                notificationManager().cancel(ALERT_NOTIF_ID)
+                if (cpu < LOOP_STOPPED_CPU) {
+                    repo.log("LOOP_BERHENTI", cpu, temp, "CPU kembali normal")
+                    sendLoopStopped(cpu, temp)
+                }
             }
+            prevState = state
         }
 
         repo.updateStatus {
             it.copy(
                 shizukuRunning = true, shizukuGranted = true,
                 mediaFound = true, cpu = cpu, temp = temp,
-                looping = loopActive, lastCheck = now
+                state = state,
+                dominantThread = dominantThread,
+                dominantShare = dominantShare,
+                looping = state == WatchState.MUTER,
+                lastCheck = now
             )
         }
     }
 
-    private fun sendAlert(cpu: Float, temp: Float) {
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
+    /** Notifikasi MUTER!: berbunyi dan menetap sampai loop berhenti atau dibuka. */
+    private fun sendMuterAlert(cpu: Float, thread: String?, share: Float?) {
+        val threadText = if (thread != null && share != null) {
+            ", $thread mendominasi ${share.toInt()}%"
+        } else {
+            ""
+        }
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
             .setContentTitle("MediaProvider lagi muter")
             .setContentText(
-                "CPU ${cpu.toInt()}%, suhu ${temp}°C. Buka MotoWatchdog untuk force-stop manual."
+                "CPU ${cpu.toInt()}%$threadText. " +
+                    "Buka MotoWatchdog untuk force-stop manual."
             )
+            .setContentIntent(openAppIntent())
+            .setDefaults(NotificationCompat.DEFAULT_ALL)
+            .setOngoing(true)
+            .setAutoCancel(false)
+            .build()
+        notificationManager().notify(ALERT_NOTIF_ID, notification)
+    }
+
+    /** Notifikasi WASPADA: sekali, bisa dihapus. */
+    private fun sendWaspadaAlert(cpu: Float, thread: String?, share: Float?) {
+        val threadText = if (thread != null && share != null) {
+            " (thread dominan $thread ${share.toInt()}%)"
+        } else {
+            ""
+        }
+        val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
+            .setSmallIcon(android.R.drawable.ic_dialog_info)
+            .setContentTitle("MediaProvider CPU tinggi")
+            .setContentText("CPU ${cpu.toInt()}%$threadText — mengawasi…")
             .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .build()
-        manager.notify(ALERT_NOTIF_ID, notification)
+        notificationManager().notify(WASPADA_NOTIF_ID, notification)
     }
 
     private fun sendLoopStopped(cpu: Float, temp: Float) {
-        val manager = getSystemService(NOTIFICATION_SERVICE) as NotificationManager
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Loop berhenti")
@@ -233,7 +376,7 @@ class WatchdogService : Service() {
             .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .build()
-        manager.notify(ALERT_NOTIF_ID, notification)
+        notificationManager().notify(ALERT_NOTIF_ID, notification)
     }
 }
 
