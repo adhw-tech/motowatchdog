@@ -27,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.LinearProgressIndicator
@@ -47,6 +48,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.adit.motowatchdog.data.FileScanner
+import com.adit.motowatchdog.data.IsolatedFile
+import com.adit.motowatchdog.data.MediaFile
 import com.adit.motowatchdog.data.WatchEvent
 import com.adit.motowatchdog.data.WatchState
 import com.adit.motowatchdog.data.WatchStatus
@@ -68,6 +72,8 @@ private fun eventLabel(type: String): String = when (type) {
     "FORCE_STOP" -> "Force-stop MediaProvider"
     "FORCE_STOP_LIMIT" -> "Batas force-stop tercapai"
     "TERMINATE" -> "Proses dimatikan"
+    "FILE_DIISOLASI" -> "File diisolasi"
+    "FILE_DIKEMBALIKAN" -> "File dikembalikan"
     else -> type
 }
 
@@ -92,7 +98,18 @@ fun MainScreen(
     onForceStopNow: () -> Unit,
     onShowHistory: () -> Unit,
     onShowSettings: () -> Unit,
-    onStopGuard: () -> Unit
+    onStopGuard: () -> Unit,
+    /** Kartu tersangka + file diisolasi (V2-3, PRD §4.9–§4.10). */
+    lastLoopTime: Long? = null,
+    suspects: List<MediaFile> = emptyList(),
+    suspectsLoading: Boolean = false,
+    suspectsError: String? = null,
+    isolatedCount: Int = 0,
+    isolating: Boolean = false,
+    onIsolateSuspect: (MediaFile) -> Unit = {},
+    onDismissSuspect: (MediaFile) -> Unit = {},
+    onShowIsolated: () -> Unit = {},
+    onRequestMediaPermission: () -> Unit = {}
 ) {
     val colors = LocalMotoColors.current
     Column(
@@ -234,6 +251,33 @@ fun MainScreen(
             }
 
             Spacer(modifier = Modifier.height(16.dp))
+
+            // Kartu "Tersangka Terakhir" (V2-3, PRD §4.9): hanya muncul
+            // kalau sudah pernah ada loop sejak V2-3 (ada waktu loop tercatat).
+            if (lastLoopTime != null) {
+                SuspectCard(
+                    lastLoopTime = lastLoopTime,
+                    suspects = suspects,
+                    loading = suspectsLoading,
+                    error = suspectsError,
+                    shizukuActive = status.shizukuRunning && status.shizukuGranted,
+                    isolating = isolating,
+                    onIsolate = onIsolateSuspect,
+                    onDismiss = onDismissSuspect,
+                    onRequestMediaPermission = onRequestMediaPermission
+                )
+                Spacer(modifier = Modifier.height(16.dp))
+            }
+
+            // Jalan ke layar File Diisolasi (V2-3, PRD §4.10).
+            TextButton(
+                onClick = onShowIsolated,
+                modifier = Modifier.fillMaxWidth()
+            ) {
+                Text("File Diisolasi ($isolatedCount)")
+            }
+
+            Spacer(modifier = Modifier.height(8.dp))
 
             // Riwayat terakhir, bernomor 01–03
             Text(
@@ -432,7 +476,127 @@ private fun HistoryRow(number: Int, event: WatchEvent) {
     }
 }
 
-/** Layar riwayat — 10 kejadian terakhir, terbaru di atas. */
+/**
+ * Kartu "Tersangka Terakhir" (V2-3, PRD §4.9): file media baru di sekitar
+ * waktu loop terdeteksi. Hanya info — tidak menghapus apa pun.
+ * Tombol Isolasi hanya jalan bila Shizuku aktif (jujur kalau mati).
+ */
+@Composable
+private fun SuspectCard(
+    lastLoopTime: Long,
+    suspects: List<MediaFile>,
+    loading: Boolean,
+    error: String?,
+    shizukuActive: Boolean,
+    isolating: Boolean,
+    onIsolate: (MediaFile) -> Unit,
+    onDismiss: (MediaFile) -> Unit,
+    onRequestMediaPermission: () -> Unit
+) {
+    val colors = LocalMotoColors.current
+    Card(
+        colors = CardDefaults.cardColors(containerColor = colors.statCardBackground),
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        Column(modifier = Modifier.padding(16.dp)) {
+            Text(
+                text = "Tersangka Terakhir",
+                fontFamily = OutfitFontFamily,
+                fontSize = 18.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "File media baru di sekitar loop ${formatDateTime(lastLoopTime)}",
+                color = colors.mutedText,
+                fontSize = 13.sp
+            )
+            Spacer(modifier = Modifier.height(12.dp))
+            when {
+                loading -> {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(20.dp),
+                            color = GreenAccent
+                        )
+                        Text(
+                            text = "Mencari file media…",
+                            color = colors.mutedText,
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
+                    }
+                }
+                error != null -> {
+                    Text(text = error, color = colors.warnText, fontSize = 14.sp)
+                    Spacer(modifier = Modifier.height(8.dp))
+                    Button(
+                        onClick = onRequestMediaPermission,
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary
+                        )
+                    ) { Text("Minta Izin Media") }
+                }
+                suspects.isEmpty() -> {
+                    Text(
+                        text = "Tidak ada file media baru di sekitar waktu loop.",
+                        color = colors.mutedText,
+                        fontSize = 14.sp
+                    )
+                }
+                else -> {
+                    suspects.forEach { file ->
+                        SuspectRow(
+                            file = file,
+                            isolateEnabled = shizukuActive && !isolating,
+                            onIsolate = { onIsolate(file) },
+                            onDismiss = { onDismiss(file) }
+                        )
+                    }
+                }
+            }
+            if (!shizukuActive) {
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "Shizuku mati — tombol Isolasi belum bisa jalan " +
+                        "sampai Shizuku aktif.",
+                    color = colors.warnText,
+                    fontSize = 13.sp
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SuspectRow(
+    file: MediaFile,
+    isolateEnabled: Boolean,
+    onIsolate: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    val colors = LocalMotoColors.current
+    Column(modifier = Modifier.padding(vertical = 6.dp)) {
+        Text(text = file.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
+        Text(
+            text = "${file.folder} • ${FileScanner.formatSize(file.size)} • " +
+                formatDateTime(file.addedAt),
+            color = colors.mutedText,
+            fontSize = 13.sp
+        )
+        Spacer(modifier = Modifier.height(6.dp))
+        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Button(
+                onClick = onIsolate,
+                enabled = isolateEnabled,
+                colors = ButtonDefaults.buttonColors(
+                    containerColor = MaterialTheme.colorScheme.primary
+                )
+            ) { Text("Isolasi") }
+            OutlinedButton(onClick = onDismiss) { Text("Biarkan") }
+        }
+    }
+}
+
+/** Layar riwayat — semua kejadian di Room, terbaru di atas (V2-3). */
 @Composable
 fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
     val colors = LocalMotoColors.current
@@ -492,6 +656,110 @@ fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
                     }
                 }
             }
+            Spacer(modifier = Modifier.height(16.dp))
+            OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
+                Text("Kembali")
+            }
+        }
+    }
+}
+
+/**
+ * Layar File Diisolasi (V2-3, PRD §4.10): file yang dipindah ke
+ * /sdcard/Download/.isolated/. Tiap baris punya tombol "Kembalikan"
+ * (pindah kembali ke lokasi asal). Deliberately TIDAK ADA tombol hapus —
+ * file tidak pernah dihapus aplikasi ini; hapus hanya lewat file manager.
+ */
+@Composable
+fun IsolatedFilesScreen(
+    files: List<IsolatedFile>,
+    shizukuActive: Boolean,
+    onRestore: (IsolatedFile) -> Unit,
+    onBack: () -> Unit
+) {
+    val colors = LocalMotoColors.current
+    Column(modifier = Modifier.fillMaxSize()) {
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .background(colors.headerBackground)
+                .padding(vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            IconButton(onClick = onBack) {
+                Icon(
+                    imageVector = Icons.Filled.ArrowBack,
+                    contentDescription = "Kembali",
+                    tint = Color.White
+                )
+            }
+            Text(
+                text = "File Diisolasi",
+                color = Color.White,
+                fontFamily = OutfitFontFamily,
+                fontSize = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        Column(
+            modifier = Modifier
+                .padding(16.dp)
+                .verticalScroll(rememberScrollState())
+        ) {
+            if (!shizukuActive) {
+                Text(
+                    text = "Shizuku mati — tombol Kembalikan belum bisa jalan " +
+                        "sampai Shizuku aktif.",
+                    color = colors.warnText,
+                    fontSize = 14.sp
+                )
+                Spacer(modifier = Modifier.height(12.dp))
+            }
+            if (files.isEmpty()) {
+                Text(
+                    text = "Belum ada file yang diisolasi.",
+                    color = colors.mutedText
+                )
+                Text(
+                    text = "File yang dipindah ke sini tidak pernah dihapus aplikasi ini.",
+                    color = colors.mutedText,
+                    fontSize = 13.sp,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+            } else {
+                files.forEach { file ->
+                    Column(modifier = Modifier.padding(vertical = 10.dp)) {
+                        Text(
+                            text = file.fileName,
+                            fontWeight = FontWeight.Bold,
+                            fontSize = 16.sp
+                        )
+                        Text(
+                            text = "${FileScanner.formatSize(file.size)} — " +
+                                "diisolasi ${formatDateTime(file.isolatedAt)}",
+                            color = colors.mutedText,
+                            fontSize = 13.sp
+                        )
+                        Text(
+                            text = "Asal: ${file.originalPath}",
+                            color = colors.mutedText,
+                            fontSize = 13.sp
+                        )
+                        Spacer(modifier = Modifier.height(6.dp))
+                        OutlinedButton(
+                            onClick = { onRestore(file) },
+                            enabled = shizukuActive
+                        ) { Text("Kembalikan") }
+                    }
+                }
+            }
+            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                text = "Tidak ada tombol hapus di aplikasi ini. " +
+                    "Hapus file hanya lewat file manager.",
+                color = colors.mutedText,
+                fontSize = 13.sp
+            )
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                 Text("Kembali")
@@ -648,7 +916,7 @@ fun SettingsScreen(
             Column {
                 Text(text = "Tentang", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = "MotoWatchdog 2.0-v2-2", fontSize = 14.sp)
+                Text(text = "MotoWatchdog 2.0-v2-3", fontSize = 14.sp)
                 Text(text = "Dibuat oleh adhw", fontSize = 14.sp)
                 Text(
                     text = "Penjaga MediaProvider untuk Motorola Moto G86 Power. " +
