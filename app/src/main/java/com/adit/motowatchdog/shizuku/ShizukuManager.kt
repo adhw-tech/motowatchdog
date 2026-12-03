@@ -20,6 +20,12 @@ object ShizukuManager {
 
     const val TARGET_PACKAGE = "com.google.android.providers.media.module"
 
+    /** Folder isolasi (V2-3, PRD §4.9): file mencurigakan dipindah ke sini, tidak pernah dihapus. */
+    const val ISOLATED_DIR = "/sdcard/Download/.isolated"
+
+    /** Bungkus path dengan kutip satu supaya aman dari spasi / karakter shell. */
+    private fun shellQuote(s: String): String = "'" + s.replace("'", "'\\''") + "'"
+
     /** Satu thread: TID, nama (comm), dan total CPU time dalam tick. */
     data class ThreadCpu(val tid: Int, val name: String, val ticks: Long)
 
@@ -134,6 +140,60 @@ object ShizukuManager {
     /** Terminate satu proses lewat PID (proses tanpa package, dari Task Manager). */
     fun killProcess(pid: Int): Boolean {
         return runShell("kill $pid") != null
+    }
+
+    /**
+     * Siapkan folder isolasi (+ file .nomedia supaya galeri tidak ikut
+     * menampilkan isinya). Kembalikan true kalau folder siap dipakai.
+     */
+    fun ensureIsolatedDir(): Boolean {
+        val out = runShell(
+            "mkdir -p ${shellQuote(ISOLATED_DIR)} && " +
+                "touch ${shellQuote("$ISOLATED_DIR/.nomedia")} && echo OK"
+        )
+        return out?.contains("OK") == true
+    }
+
+    /**
+     * Pindahkan satu file ke folder isolasi (V2-3, PRD §4.9).
+     * BUKAN hapus — file utuh di folder isolasi, bisa dikembalikan.
+     * Kalau nama sudah ada di sana, tambah " (1)", " (2)", ...
+     * Kembalikan path tujuan kalau berhasil, null kalau gagal.
+     */
+    fun isolateFile(sourcePath: String, fileName: String): String? {
+        if (!ensureIsolatedDir()) return null
+        val base = fileName.substringBeforeLast(".", fileName)
+        val ext = fileName.substringAfterLast(".", "")
+            .let { if (it.isEmpty()) "" else ".$it" }
+        var dest = "$ISOLATED_DIR/$fileName"
+        var n = 1
+        while (n <= 9 &&
+            runShell("test -e ${shellQuote(dest)} && echo ADA")?.contains("ADA") == true
+        ) {
+            dest = "$ISOLATED_DIR/$base ($n)$ext"
+            n++
+        }
+        val out = runShell(
+            "mv -- ${shellQuote(sourcePath)} ${shellQuote(dest)} && " +
+                "test -f ${shellQuote(dest)} && echo OK"
+        )
+        return if (out?.contains("OK") == true) dest else null
+    }
+
+    /**
+     * Kembalikan file dari isolasi ke lokasi asal (V2-3, PRD §4.10).
+     * Folder asal dibuat lagi dulu kalau sudah tidak ada.
+     */
+    fun restoreFile(isolatedPath: String, originalPath: String): Boolean {
+        val parent = originalPath.substringBeforeLast("/", "")
+        if (parent.isNotEmpty()) {
+            runShell("mkdir -p ${shellQuote(parent)}")
+        }
+        val out = runShell(
+            "mv -- ${shellQuote(isolatedPath)} ${shellQuote(originalPath)} && " +
+                "test -f ${shellQuote(originalPath)} && echo OK"
+        )
+        return out?.contains("OK") == true
     }
 
     /**
