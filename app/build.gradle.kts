@@ -12,8 +12,8 @@ android {
         applicationId = "com.adit.motowatchdog"
         minSdk = 26
         targetSdk = 34
-        versionCode = 1
-        versionName = "1.0-tahapA"
+        versionCode = 2
+        versionName = "2.0-v2-1"
     }
 
     buildTypes {
