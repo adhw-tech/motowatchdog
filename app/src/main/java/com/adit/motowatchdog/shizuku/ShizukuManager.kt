@@ -9,7 +9,7 @@ import rikka.shizuku.Shizuku
  * V2-1 — HANYA BACA. Perintah yang dipakai:
  *  - pidof com.google.android.providers.media.module (cari PID)
  *  - cat /proc/<pid>/stat (baca CPU time proses)
- *  - cat /proc/<pid>/task/*/stat (baca CPU time tiap thread — deteksi pola loop)
+ *  - cat /proc/<pid>/task/<tid>/stat (baca CPU time tiap thread — deteksi pola loop)
  * TIDAK ada force-stop di V2-1. Itu V2-2.
  */
 object ShizukuManager {
@@ -73,7 +73,7 @@ object ShizukuManager {
     }
 
     /**
-     * Baca CPU time SEMUA thread proses dari /proc/<pid>/task/*/stat.
+     * Baca CPU time SEMUA thread proses dari /proc/<pid>/task/<tid>/stat.
      * Satu baris per thread. Kembalikan null kalau gagal dibaca.
      */
     fun readThreadStats(pid: Int): List<ThreadCpu>? {
