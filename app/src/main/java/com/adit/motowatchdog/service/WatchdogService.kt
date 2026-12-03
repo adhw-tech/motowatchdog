@@ -308,6 +308,9 @@ class WatchdogService : Service() {
                     threadName = dominantThread,
                     threadShare = dominantShare
                 )
+                // V2-3: catat waktu loop — kartu tersangka mencari file media
+                // baru di sekitar jam ini (PRD §4.9).
+                SettingsStore.setLastLoopTime(this, now)
                 sendMuterAlert(cpu, dominantThread, dominantShare)
                 // V2-2: langsung force-stop otomatis (PRD §4.4).
                 autoForceStop(cpu, temp, dominantThread, dominantShare)
