@@ -37,7 +37,7 @@ Satu-satunya yang terbukti menghentikan loop yang sedang berjalan adalah
 
 ## Syarat
 
-- HP Android (diuji di Motorola Moto G86 Power, Android 16).
+- Motorola Moto G86 Power (Android 16).
 - Aplikasi **Shizuku** terpasang dan sudah di-Start lewat wireless debugging.
 - **Penting:** Shizuku mati setiap HP restart dan harus diaktifkan ulang
   secara manual (buka aplikasi Shizuku → ketuk Start; pairing tersimpan,
@@ -78,7 +78,6 @@ MIT — lihat [LICENSE](LICENSE).
 
 ## Penafian
 
-Proyek pribadi, tidak berafiliasi dengan Motorola/Lenovo, Google, atau
-Rikka (Shizuku). Gunakan dengan risiko sendiri; force-stop MediaProvider
+Proyek pribadi, tidak berafiliasi dengan Motorola/Lenovo. Gunakan dengan risiko sendiri; force-stop MediaProvider
 adalah tindakan sistem yang aman (proses akan dimulai lagi oleh sistem),
 tetapi penulis tidak bertanggung jawab atas kehilangan data.
