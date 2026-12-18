@@ -55,6 +55,18 @@ private fun formatMem(memKb: Long): String {
 }
 
 /**
+ * Label manusia dari CPU sesaat (V2-5): di bawah 20% normal,
+ * 20% sampai di bawah 60% keras, 60% ke atas sangat keras.
+ * Angka CPU yang ditampilkan adalah CPU sesaat hasil pengukuran dua
+ * snapshot, bukan rata-rata seumur proses.
+ */
+private fun workLabel(cpu: Float): String = when {
+    cpu >= 60f -> "Bekerja sangat keras — ${cpu.toInt()}%"
+    cpu >= 20f -> "Bekerja keras"
+    else -> "Bekerja normal"
+}
+
+/**
  * Tombol Hold to Confirm (ui-moments, UI_DESIGN-v2.md): tahan 1,2 detik
  * untuk konfirmasi, lepas sebelum selesai = batal. Bar terisi selama menahan.
  */
@@ -118,7 +130,7 @@ fun HoldToConfirmButton(
                 )
         )
         Text(
-            text = if (enabled) text else "Dilindungi — tidak bisa dimatikan",
+            text = if (enabled) text else "Terkunci — tidak bisa dihentikan",
             color = Color.White,
             fontWeight = FontWeight.Bold,
             fontSize = 15.sp
@@ -126,7 +138,7 @@ fun HoldToConfirmButton(
     }
 }
 
-/** Layar Task Manager ala Windows (PRD v2 §4.5). */
+/** Layar Task Manager bahasa manusia (PRD v2 §4.5, V2-5). */
 @Composable
 fun TaskManagerScreen(
     processes: List<ProcessInfo>,
@@ -151,10 +163,10 @@ fun TaskManagerScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             Text(
-                text = "Task Manager",
+                text = "Siapa yang sedang bekerja keras?",
                 color = Color.White,
                 fontFamily = OutfitFontFamily,
-                fontSize = 20.sp,
+                fontSize = 19.sp,
                 fontWeight = FontWeight.Bold,
                 modifier = Modifier.weight(1f)
             )
@@ -166,7 +178,7 @@ fun TaskManagerScreen(
             IconButton(onClick = onRefresh) {
                 Icon(
                     imageVector = Icons.Filled.Refresh,
-                    contentDescription = "Muat ulang",
+                    contentDescription = "Ukur lagi",
                     tint = Color.White
                 )
             }
@@ -189,8 +201,9 @@ fun TaskManagerScreen(
                             modifier = Modifier.size(32.dp)
                         )
                         Text(
-                            text = "SHIZUKU MATI — Task Manager tidak bisa membaca " +
-                                "proses dan tidak bisa terminate sampai Shizuku aktif lagi.",
+                            text = "Aku butuh bantuanmu. Shizuku mati, jadi aku " +
+                                "tidak bisa membaca proses dan tidak bisa " +
+                                "menghentikan apa pun sampai Shizuku aktif lagi.",
                             color = colors.warnText,
                             fontSize = 14.sp,
                             modifier = Modifier.padding(start = 12.dp)
@@ -211,7 +224,10 @@ fun TaskManagerScreen(
             ) {
                 CircularProgressIndicator(color = GreenAccent)
                 Spacer(modifier = Modifier.height(12.dp))
-                Text(text = "Memuat proses…", color = colors.mutedText)
+                Text(
+                    text = "Mengukur siapa yang bekerja keras…",
+                    color = colors.mutedText
+                )
             }
             return
         }
@@ -220,16 +236,16 @@ fun TaskManagerScreen(
             Column(modifier = Modifier.padding(16.dp)) {
                 Text(text = error, color = colors.alertText, fontSize = 14.sp)
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onRefresh) { Text("Coba Lagi") }
+                Button(onClick = onRefresh) { Text("Coba lagi") }
             }
             return
         }
 
         if (processes.isEmpty()) {
             Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = "Tidak ada proses terbaca.", color = colors.mutedText)
+                Text(text = "Tidak ada proses yang terbaca.", color = colors.mutedText)
                 Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onRefresh) { Text("Muat Ulang") }
+                Button(onClick = onRefresh) { Text("Ukur lagi") }
             }
             return
         }
@@ -245,7 +261,7 @@ fun TaskManagerScreen(
         }
     }
 
-    // Detail proses + terminate (selalu konfirmasi dulu, tahan 1,2 detik).
+    // Detail proses + hentikan (selalu konfirmasi dulu, tahan 1,2 detik).
     if (selected != null) {
         val protected = ShizukuManager.isProtected(selected.name)
         val isTarget = selected.name == ShizukuManager.TARGET_PACKAGE
@@ -261,29 +277,34 @@ fun TaskManagerScreen(
             },
             text = {
                 Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(text = "PID: ${selected.pid}", fontFamily = RedHatMonoFontFamily)
                     Text(
-                        text = "CPU: ${selected.cpu}%",
+                        text = workLabel(selected.cpu),
+                        fontWeight = FontWeight.Bold,
+                        fontSize = 16.sp
+                    )
+                    Text(
+                        text = "CPU sekarang: ${selected.cpu.toInt()}%",
                         fontFamily = RedHatMonoFontFamily
                     )
+                    Text(text = "PID: ${selected.pid}", fontFamily = RedHatMonoFontFamily)
                     Text(text = "Memori: ${formatMem(selected.memKb)}")
                     Text(text = "Thread terpanas: ${hottestThread ?: "Memuat…"}")
                     if (isTarget) {
                         Text(
-                            text = "Ini MediaProvider — target penjaga MotoWatchdog.",
+                            text = "Ini MediaProvider — yang aku jaga.",
                             color = colors.alertText
                         )
                     }
                     if (protected) {
                         Text(
-                            text = "Proses sistem — dilindungi, tidak bisa dimatikan. " +
-                                "Kalau proses ini mati, HP bisa error.",
+                            text = "Terkunci — tidak bisa dihentikan. Proses " +
+                                "sistem ini kalau mati, HP bisa error.",
                             color = colors.warnText
                         )
                     }
                     Spacer(modifier = Modifier.height(8.dp))
                     HoldToConfirmButton(
-                        text = "Tahan 1,2 detik untuk mematikan",
+                        text = "Tahan untuk menghentikan",
                         onConfirm = onTerminate,
                         enabled = !protected
                     )
@@ -316,7 +337,7 @@ private fun ProcessRow(
             if (protected) {
                 Icon(
                     imageVector = Icons.Filled.Lock,
-                    contentDescription = "Dilindungi",
+                    contentDescription = "Terkunci",
                     tint = colors.warnText,
                     modifier = Modifier
                         .size(18.dp)
@@ -342,7 +363,7 @@ private fun ProcessRow(
                 modifier = Modifier.weight(1f)
             )
             Text(
-                text = "${info.cpu}%",
+                text = "${info.cpu.toInt()}%",
                 fontFamily = RedHatMonoFontFamily,
                 fontWeight = FontWeight.Bold,
                 fontSize = 15.sp
@@ -350,17 +371,23 @@ private fun ProcessRow(
         }
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(
-                text = "PID ${info.pid} • ${formatMem(info.memKb)}",
-                color = colors.mutedText,
+                text = if (protected) {
+                    "Terkunci — tidak bisa dihentikan"
+                } else {
+                    workLabel(info.cpu)
+                },
+                color = if (protected) colors.warnText else colors.mutedText,
                 fontSize = 12.sp,
                 modifier = Modifier.weight(1f)
             )
-            if (protected) {
-                Text(text = "Dilindungi", color = colors.warnText, fontSize = 12.sp)
-            }
+            Text(
+                text = "PID ${info.pid} • ${formatMem(info.memKb)}",
+                color = colors.mutedText,
+                fontSize = 12.sp
+            )
             if (isTarget && isLooping) {
                 Text(
-                    text = "MUTER!",
+                    text = "  MUTER!",
                     color = Color(0xFFFF8A80),
                     fontWeight = FontWeight.Bold,
                     fontSize = 12.sp

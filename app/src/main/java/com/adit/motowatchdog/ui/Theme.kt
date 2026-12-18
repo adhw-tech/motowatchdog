@@ -84,8 +84,8 @@ private val LightMotoColors = MotoStatusColors(
     alertText = Color(0xFFB3261E),
     warnBackground = Color(0xFFFFF8E1),
     warnText = Color(0xFF7A4A00),
-    mutedText = Color(0xFF616161),
-    statCardBackground = Color(0xFFF5F5F5),
+    mutedText = Color(0xFF5B6B60),
+    statCardBackground = Color.White,
     headerBackground = GreenPanelDark
 )
 

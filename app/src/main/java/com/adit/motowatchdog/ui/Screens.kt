@@ -55,26 +55,70 @@ import com.adit.motowatchdog.data.WatchEvent
 import com.adit.motowatchdog.data.WatchState
 import com.adit.motowatchdog.data.WatchStatus
 import java.text.SimpleDateFormat
+import java.util.Calendar
 import java.util.Date
 import java.util.Locale
 
-private fun formatTime(timestamp: Long): String =
+/**
+ * UI bahasa manusia (V2-5, konsep "Penjaga yang Bicara Manusia"):
+ * bahasa manusia dulu, angka kecil sebagai bukti; satu layar satu pesan
+ * utama; aplikasi bicara sebagai "Aku"; waktu manusia ("2 menit lalu",
+ * "Tadi malam 21:40"). Data selalu nyata dari HP, tidak ada angka simulasi.
+ */
+
+private fun formatClock(timestamp: Long): String =
     SimpleDateFormat("HH:mm", Locale("id")).format(Date(timestamp))
 
 private fun formatDateTime(timestamp: Long): String =
     SimpleDateFormat("dd MMM HH:mm", Locale("id")).format(Date(timestamp))
 
-private fun eventLabel(type: String): String = when (type) {
-    "LOOP_TERDETEKSI" -> "Loop terdeteksi"
-    "WASPADA" -> "Waspada — CPU tinggi"
-    "LOOP_BERHENTI" -> "Loop berhenti"
-    "SHIZUKU_MATI" -> "Shizuku mati"
-    "FORCE_STOP" -> "Force-stop MediaProvider"
-    "FORCE_STOP_LIMIT" -> "Batas force-stop tercapai"
-    "TERMINATE" -> "Proses dimatikan"
-    "FILE_DIISOLASI" -> "File diisolasi"
-    "FILE_DIKEMBALIKAN" -> "File dikembalikan"
-    else -> type
+/** Waktu manusia: "Baru saja", "2 menit lalu", "Hari ini 16:14", "Tadi malam 21:40". */
+private fun humanTime(timestamp: Long, now: Long = System.currentTimeMillis()): String {
+    val diffMs = now - timestamp
+    if (diffMs < 60_000) return "Baru saja"
+    if (diffMs < 3_600_000) return "${diffMs / 60_000} menit lalu"
+    val cal = Calendar.getInstance().apply { timeInMillis = timestamp }
+    val today = Calendar.getInstance().apply { timeInMillis = now }
+    val sameDay = cal.get(Calendar.YEAR) == today.get(Calendar.YEAR) &&
+        cal.get(Calendar.DAY_OF_YEAR) == today.get(Calendar.DAY_OF_YEAR)
+    if (sameDay) return "Hari ini ${formatClock(timestamp)}"
+    val yesterday = Calendar.getInstance().apply {
+        timeInMillis = now
+        add(Calendar.DAY_OF_YEAR, -1)
+    }
+    val isYesterday = cal.get(Calendar.YEAR) == yesterday.get(Calendar.YEAR) &&
+        cal.get(Calendar.DAY_OF_YEAR) == yesterday.get(Calendar.DAY_OF_YEAR)
+    if (isYesterday) {
+        return if (cal.get(Calendar.HOUR_OF_DAY) >= 18) {
+            "Tadi malam ${formatClock(timestamp)}"
+        } else {
+            "Kemarin ${formatClock(timestamp)}"
+        }
+    }
+    return formatDateTime(timestamp)
+}
+
+/** Satu kejadian riwayat sebagai kalimat manusia. */
+private fun eventSentence(event: WatchEvent): String = when (event.type) {
+    "LOOP_TERDETEKSI" ->
+        if (event.note.isNotEmpty()) "Loop terdeteksi. ${event.note}"
+        else "Loop terdeteksi."
+    "WASPADA" -> "Ada yang mulai aneh — CPU tinggi, aku mengawasi."
+    "LOOP_BERHENTI" -> "Loop berhenti. HP kamu aman lagi."
+    "SHIZUKU_MATI" ->
+        "Shizuku mati — aku tidak bisa menjaga sampai diaktifkan lagi."
+    "FORCE_STOP" -> when {
+        event.note.contains("gagal", ignoreCase = true) ->
+            "Aku gagal menghentikan MediaProvider."
+        event.note.contains("manual") -> "Loop dihentikan manual."
+        else -> "Loop aku hentikan otomatis."
+    }
+    "FORCE_STOP_LIMIT" ->
+        "Loop kambuh terus — batas force-stop tercapai, perlu dicek manual."
+    // TERMINATE + file: catatan sudah menyebut nama proses/file, pakai apa adanya.
+    "TERMINATE", "FILE_DIISOLASI", "FILE_DIKEMBALIKAN" ->
+        event.note.ifEmpty { event.type }
+    else -> event.note.ifEmpty { event.type }
 }
 
 /** Tujuan navigasi dock bawah (Leaf Tabs, UI_DESIGN-v2.md). */
@@ -85,7 +129,7 @@ enum class ScreenTab {
     PENGATURAN
 }
 
-/** Layar utama — satu layar, langsung terlihat tenang atau muter. */
+/** Layar utama — satu pesan utama: HP aman, ada yang aneh, atau baterai terkuras. */
 @Composable
 fun MainScreen(
     status: WatchStatus,
@@ -99,17 +143,20 @@ fun MainScreen(
     onShowHistory: () -> Unit,
     onShowSettings: () -> Unit,
     onStopGuard: () -> Unit,
-    /** Kartu tersangka + file diisolasi (V2-3, PRD §4.9–§4.10). */
+    /** Kartu tersangka + file yang diamankan (PRD §4.9–§4.10). */
     lastLoopTime: Long? = null,
     suspects: List<MediaFile> = emptyList(),
     suspectsLoading: Boolean = false,
     suspectsError: String? = null,
+    /** Benar hanya bila error kartu tersangka memang soal izin media. */
+    suspectsPermissionError: Boolean = false,
     isolatedCount: Int = 0,
     isolating: Boolean = false,
     onIsolateSuspect: (MediaFile) -> Unit = {},
     onDismissSuspect: (MediaFile) -> Unit = {},
     onShowIsolated: () -> Unit = {},
-    onRequestMediaPermission: () -> Unit = {}
+    onRequestMediaPermission: () -> Unit = {},
+    onRetrySuspects: () -> Unit = {}
 ) {
     val colors = LocalMotoColors.current
     Column(
@@ -158,16 +205,18 @@ fun MainScreen(
         }
 
         Column(modifier = Modifier.padding(16.dp)) {
-            // Kartu status besar — mengikuti mesin status jujur v2 (PRD §4.2).
+            // Pesan utama mengikuti mesin status jujur (PRD §4.2).
             when {
                 !status.shizukuRunning || !status.shizukuGranted -> {
                     StatusCard(
                         background = colors.warnBackground,
                         textColor = colors.warnText,
                         icon = Icons.Filled.WarningAmber,
-                        title = "SHIZUKU MATI",
-                        subtitle = "Penjaga tidak bisa membaca CPU MediaProvider. " +
-                            "Aktifkan Shizuku dulu secara manual."
+                        title = "Aku butuh bantuanmu.",
+                        subtitle = "Shizuku mati, jadi aku tidak bisa membaca CPU " +
+                            "MediaProvider dan tidak bisa menghentikan loop. " +
+                            "Aktifkan Shizuku dulu secara manual — pairing " +
+                            "tersimpan, tanpa kode baru."
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     // Tiga langkah aktifkan Shizuku (Stroke Checklist).
@@ -179,18 +228,24 @@ fun MainScreen(
                             containerColor = MaterialTheme.colorScheme.primary
                         ),
                         modifier = Modifier.fillMaxWidth()
-                    ) { Text("Aktifkan Shizuku") }
+                    ) { Text("Buka Shizuku") }
                 }
                 status.state == WatchState.MUTER -> {
                     StatusCard(
                         background = colors.alertBackground,
                         textColor = colors.alertText,
                         icon = Icons.Filled.WarningAmber,
-                        title = "MUTER!",
-                        subtitle = "MediaProvider CPU ${status.cpu?.toInt() ?: 0}% — " +
-                            "${status.dominantThread ?: "?"} mendominasi " +
-                            "${status.dominantShare?.toInt() ?: 0}% — " +
-                            "sedang di-force-stop."
+                        title = "Baterai sedang terkuras!",
+                        subtitle = "MediaProvider muter terus. Aku sedang " +
+                            "menghentikannya — kalau belum berhenti juga, " +
+                            "ketuk tombol di bawah.",
+                        evidence = "CPU ${status.cpu?.toInt() ?: 0}%" +
+                            if (status.dominantThread != null) {
+                                " • thread dominan ${status.dominantThread} " +
+                                    "(${status.dominantShare?.toInt() ?: 0}%)"
+                            } else {
+                                ""
+                            }
                     )
                     Spacer(modifier = Modifier.height(12.dp))
                     Button(
@@ -198,17 +253,28 @@ fun MainScreen(
                         colors = ButtonDefaults.buttonColors(containerColor = colors.alertText),
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Hentikan Sekarang") }
+                    Spacer(modifier = Modifier.height(8.dp))
+                    OutlinedButton(
+                        onClick = onShowHistory,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { Text("Lihat riwayat") }
                 }
                 status.state == WatchState.WASPADA -> {
                     StatusCard(
                         background = colors.warnBackground,
                         textColor = colors.warnText,
                         icon = Icons.Filled.WarningAmber,
-                        title = "WASPADA",
-                        subtitle = "CPU tinggi (${status.cpu?.toInt() ?: 0}%), pola loop belum lengkap — " +
-                            "mengawasi… Thread dominan: " +
-                            "${status.dominantThread ?: "—"} " +
-                            "(${status.dominantShare?.toInt() ?: 0}%)."
+                        title = "Ada yang mulai aneh.",
+                        subtitle = "CPU MediaProvider tinggi, tapi pola loop " +
+                            "belum lengkap. Aku mengawasi — kalau tidak " +
+                            "berhenti-berhenti, aku hentikan sendiri.",
+                        evidence = "CPU ${status.cpu?.toInt() ?: 0}%" +
+                            if (status.dominantThread != null) {
+                                " • thread dominan ${status.dominantThread} " +
+                                    "(${status.dominantShare?.toInt() ?: 0}%)"
+                            } else {
+                                ""
+                            }
                     )
                 }
                 else -> {
@@ -216,16 +282,29 @@ fun MainScreen(
                         background = colors.calmBackground,
                         textColor = colors.calmText,
                         icon = Icons.Filled.CheckCircle,
-                        title = "TENANG",
-                        subtitle = "MediaProvider CPU ${status.cpu?.toInt() ?: 0}%, " +
-                            "Baterai ${status.temp?.toInt() ?: 0}°C"
+                        title = "HP kamu aman.",
+                        subtitle = if (status.cpu != null) {
+                            "MediaProvider tenang. Aku tetap mengawasi tiap 30 detik."
+                        } else {
+                            "Aku baru mulai mengawasi. Cek pertama sebentar lagi."
+                        },
+                        evidence = if (status.cpu != null) {
+                            "CPU MediaProvider ${status.cpu.toInt()}%" +
+                                if (status.temp != null) {
+                                    " • baterai ${status.temp.toInt()}°C"
+                                } else {
+                                    ""
+                                }
+                        } else {
+                            null
+                        }
                     )
                 }
             }
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Tiga kartu kecil: CPU, Suhu, Shizuku
+            // Tiga kartu kecil sebagai bukti angka: CPU, Suhu, Shizuku
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp)
@@ -252,43 +331,45 @@ fun MainScreen(
 
             Spacer(modifier = Modifier.height(16.dp))
 
-            // Kartu "Tersangka Terakhir" (V2-3, PRD §4.9): hanya muncul
-            // kalau sudah pernah ada loop sejak V2-3 (ada waktu loop tercatat).
+            // Kartu file pemicu (PRD §4.9): hanya muncul kalau sudah
+            // pernah ada loop (ada waktu loop tercatat).
             if (lastLoopTime != null) {
                 SuspectCard(
                     lastLoopTime = lastLoopTime,
                     suspects = suspects,
                     loading = suspectsLoading,
                     error = suspectsError,
+                    permissionError = suspectsPermissionError,
                     shizukuActive = status.shizukuRunning && status.shizukuGranted,
                     isolating = isolating,
                     onIsolate = onIsolateSuspect,
                     onDismiss = onDismissSuspect,
-                    onRequestMediaPermission = onRequestMediaPermission
+                    onRequestMediaPermission = onRequestMediaPermission,
+                    onRetry = onRetrySuspects
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Jalan ke layar File Diisolasi (V2-3, PRD §4.10).
+            // Jalan ke layar File yang aku amankan (PRD §4.10).
             TextButton(
                 onClick = onShowIsolated,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("File Diisolasi ($isolatedCount)")
+                Text("File yang aku amankan ($isolatedCount)")
             }
 
             Spacer(modifier = Modifier.height(8.dp))
 
-            // Riwayat terakhir, bernomor 01–03
+            // Yang terakhir terjadi, bernomor 01–03
             Text(
-                text = "Riwayat Terakhir",
+                text = "Yang terakhir terjadi",
                 fontFamily = OutfitFontFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
             if (history.isEmpty()) {
                 Text(
-                    text = "Belum ada kejadian. Penjaga mulai mencatat setelah cek pertama.",
+                    text = "Belum ada kejadian. Aku mulai mencatat setelah cek pertama.",
                     color = colors.mutedText,
                     modifier = Modifier.padding(top = 8.dp)
                 )
@@ -307,17 +388,17 @@ fun MainScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                Column(modifier = Modifier.weight(1f)) {
                     Text(
-                        text = if (guardEnabled) "Penjaga Aktif" else "Penjaga Mati",
+                        text = if (guardEnabled) "Penjaga aktif" else "Penjaga mati",
                         fontSize = 18.sp,
                         fontWeight = FontWeight.Bold
                     )
                     Text(
                         text = if (guardEnabled) {
-                            "Penjaga jalan di latar belakang, cek tiap 30 detik."
+                            "Aku jalan di latar belakang, cek tiap 30 detik."
                         } else {
-                            "Penjaga mati. MediaProvider tidak dipantau."
+                            "Aku mati. MediaProvider tidak dipantau."
                         },
                         color = colors.mutedText,
                         fontSize = 13.sp
@@ -335,13 +416,13 @@ fun MainScreen(
                 )
             }
 
-            // Tombol matikan sendiri sementara (V2-2, PRD §4.7): benar-benar
-            // mematikan service + menutup aplikasi (bukan cuma stop sementara).
+            // Jalan keluar resmi (PRD §4.7): hentikan service penuh +
+            // tutup aplikasi. Warna redup supaya tidak tertekan tidak sengaja.
             TextButton(
                 onClick = onStopGuard,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Matikan Penjaga", color = colors.mutedText)
+                Text("Istirahatkan penjaga", color = colors.mutedText)
             }
 
             Spacer(modifier = Modifier.height(8.dp))
@@ -361,7 +442,7 @@ fun MainScreen(
 private fun ShizukuSteps() {
     val colors = LocalMotoColors.current
     val steps = listOf(
-        "WiFi atau hotspot menyala",
+        "Pastikan WiFi atau hotspot menyala",
         "Buka aplikasi Shizuku",
         "Ketuk Start"
     )
@@ -391,7 +472,8 @@ private fun StatusCard(
     textColor: Color,
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     title: String,
-    subtitle: String
+    subtitle: String,
+    evidence: String? = null
 ) {
     Card(
         colors = CardDefaults.cardColors(containerColor = background),
@@ -412,10 +494,19 @@ private fun StatusCard(
                     text = title,
                     color = textColor,
                     fontFamily = OutfitFontFamily,
-                    fontSize = 26.sp,
+                    fontSize = 28.sp,
                     fontWeight = FontWeight.Bold
                 )
-                Text(text = subtitle, color = textColor, fontSize = 14.sp)
+                Text(text = subtitle, color = textColor, fontSize = 15.sp)
+                if (evidence != null) {
+                    Text(
+                        text = evidence,
+                        color = textColor.copy(alpha = 0.75f),
+                        fontFamily = RedHatMonoFontFamily,
+                        fontSize = 12.sp,
+                        modifier = Modifier.padding(top = 6.dp)
+                    )
+                }
             }
         }
     }
@@ -464,22 +555,37 @@ private fun HistoryRow(number: Int, event: WatchEvent) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(vertical = 8.dp),
-        horizontalArrangement = Arrangement.SpaceBetween
+            .padding(vertical = 8.dp)
     ) {
-        Text(text = "%02d  ${formatTime(event.timestamp)} — ${eventLabel(event.type)}".format(number))
+        Text(
+            text = "%02d".format(number),
+            fontFamily = RedHatMonoFontFamily,
+            color = colors.mutedText,
+            modifier = Modifier.padding(end = 12.dp)
+        )
+        Column(modifier = Modifier.weight(1f)) {
+            Text(text = eventSentence(event), fontSize = 15.sp)
+            Text(
+                text = humanTime(event.timestamp),
+                color = colors.mutedText,
+                fontSize = 13.sp
+            )
+        }
         Text(
             text = "CPU ${event.cpu.toInt()}%",
             fontFamily = RedHatMonoFontFamily,
-            color = colors.mutedText
+            color = colors.mutedText,
+            fontSize = 13.sp
         )
     }
 }
 
 /**
- * Kartu "Tersangka Terakhir" (V2-3, PRD §4.9): file media baru di sekitar
- * waktu loop terdeteksi. Hanya info — tidak menghapus apa pun.
+ * Kartu "File yang mungkin jadi pemicu" (PRD §4.9): file media baru di
+ * sekitar waktu loop terdeteksi. Hanya info — tidak menghapus apa pun.
  * Tombol Isolasi hanya jalan bila Shizuku aktif (jujur kalau mati).
+ * Tombol "Minta Izin Media" hanya muncul untuk error izin yang sebenarnya;
+ * error lain dapat pesan jujur + tombol "Coba lagi" (V2-5).
  */
 @Composable
 private fun SuspectCard(
@@ -487,11 +593,13 @@ private fun SuspectCard(
     suspects: List<MediaFile>,
     loading: Boolean,
     error: String?,
+    permissionError: Boolean,
     shizukuActive: Boolean,
     isolating: Boolean,
     onIsolate: (MediaFile) -> Unit,
     onDismiss: (MediaFile) -> Unit,
-    onRequestMediaPermission: () -> Unit
+    onRequestMediaPermission: () -> Unit,
+    onRetry: () -> Unit
 ) {
     val colors = LocalMotoColors.current
     Card(
@@ -500,13 +608,13 @@ private fun SuspectCard(
     ) {
         Column(modifier = Modifier.padding(16.dp)) {
             Text(
-                text = "Tersangka Terakhir",
+                text = "File yang mungkin jadi pemicu",
                 fontFamily = OutfitFontFamily,
                 fontSize = 18.sp,
                 fontWeight = FontWeight.Bold
             )
             Text(
-                text = "File media baru di sekitar loop ${formatDateTime(lastLoopTime)}",
+                text = "File media baru di sekitar loop ${humanTime(lastLoopTime)}",
                 color = colors.mutedText,
                 fontSize = 13.sp
             )
@@ -528,16 +636,20 @@ private fun SuspectCard(
                 error != null -> {
                     Text(text = error, color = colors.warnText, fontSize = 14.sp)
                     Spacer(modifier = Modifier.height(8.dp))
-                    Button(
-                        onClick = onRequestMediaPermission,
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = MaterialTheme.colorScheme.primary
-                        )
-                    ) { Text("Minta Izin Media") }
+                    if (permissionError) {
+                        Button(
+                            onClick = onRequestMediaPermission,
+                            colors = ButtonDefaults.buttonColors(
+                                containerColor = MaterialTheme.colorScheme.primary
+                            )
+                        ) { Text("Minta Izin Media") }
+                    } else {
+                        OutlinedButton(onClick = onRetry) { Text("Coba lagi") }
+                    }
                 }
                 suspects.isEmpty() -> {
                     Text(
-                        text = "Tidak ada file media baru di sekitar waktu loop.",
+                        text = "Tidak ada file media baru di sekitar waktu loop itu.",
                         color = colors.mutedText,
                         fontSize = 14.sp
                     )
@@ -556,7 +668,7 @@ private fun SuspectCard(
             if (!shizukuActive) {
                 Spacer(modifier = Modifier.height(8.dp))
                 Text(
-                    text = "Shizuku mati — tombol Isolasi belum bisa jalan " +
+                    text = "Shizuku mati — aku belum bisa memindahkan file " +
                         "sampai Shizuku aktif.",
                     color = colors.warnText,
                     fontSize = 13.sp
@@ -578,7 +690,7 @@ private fun SuspectRow(
         Text(text = file.name, fontWeight = FontWeight.Bold, fontSize = 15.sp)
         Text(
             text = "${file.folder} • ${FileScanner.formatSize(file.size)} • " +
-                formatDateTime(file.addedAt),
+                humanTime(file.addedAt),
             color = colors.mutedText,
             fontSize = 13.sp
         )
@@ -596,7 +708,7 @@ private fun SuspectRow(
     }
 }
 
-/** Layar riwayat — semua kejadian di Room, terbaru di atas (V2-3). */
+/** Layar "Yang sudah terjadi" — semua kejadian, terbaru di atas. */
 @Composable
 fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
     val colors = LocalMotoColors.current
@@ -616,7 +728,7 @@ fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
                 )
             }
             Text(
-                text = "Riwayat",
+                text = "Yang sudah terjadi",
                 color = Color.White,
                 fontFamily = OutfitFontFamily,
                 fontSize = 20.sp,
@@ -629,29 +741,40 @@ fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
                 .verticalScroll(rememberScrollState())
         ) {
             if (history.isEmpty()) {
-                Text(text = "Belum ada kejadian.", color = colors.mutedText)
+                Text(
+                    text = "Belum ada kejadian. Aku mencatat semuanya di sini.",
+                    color = colors.mutedText
+                )
             } else {
                 history.forEachIndexed { index, event ->
-                    Column(modifier = Modifier.padding(vertical = 8.dp)) {
+                    Row(modifier = Modifier.padding(vertical = 8.dp)) {
                         Text(
-                            text = "%02d  ${eventLabel(event.type)}".format(index + 1),
-                            fontWeight = FontWeight.Bold,
-                            fontSize = 16.sp
+                            text = "%02d".format(index + 1),
+                            fontFamily = RedHatMonoFontFamily,
+                            color = colors.mutedText,
+                            modifier = Modifier.padding(end = 12.dp)
                         )
-                        Text(
-                            text = "${formatDateTime(event.timestamp)} — CPU ${event.cpu.toInt()}%, " +
-                                "suhu ${event.temp.toInt()}°C",
-                            color = colors.mutedText
-                        )
-                        if (event.threadName != null && event.threadShare != null) {
+                        Column(modifier = Modifier.weight(1f)) {
                             Text(
-                                text = "Thread dominan: ${event.threadName} " +
-                                    "(${event.threadShare.toInt()}%)",
-                                color = colors.mutedText
+                                text = eventSentence(event),
+                                fontWeight = FontWeight.Bold,
+                                fontSize = 15.sp
                             )
-                        }
-                        if (event.note.isNotEmpty()) {
-                            Text(text = event.note, color = colors.mutedText)
+                            Text(
+                                text = "${humanTime(event.timestamp)} — " +
+                                    "CPU ${event.cpu.toInt()}%, " +
+                                    "suhu ${event.temp.toInt()}°C",
+                                color = colors.mutedText,
+                                fontSize = 13.sp
+                            )
+                            if (event.threadName != null && event.threadShare != null) {
+                                Text(
+                                    text = "Thread dominan: ${event.threadName} " +
+                                        "(${event.threadShare.toInt()}%)",
+                                    color = colors.mutedText,
+                                    fontSize = 13.sp
+                                )
+                            }
                         }
                     }
                 }
@@ -665,10 +788,10 @@ fun HistoryScreen(history: List<WatchEvent>, onBack: () -> Unit) {
 }
 
 /**
- * Layar File Diisolasi (V2-3, PRD §4.10): file yang dipindah ke
- * /sdcard/Download/.isolated/. Tiap baris punya tombol "Kembalikan"
- * (pindah kembali ke lokasi asal). Deliberately TIDAK ADA tombol hapus —
- * file tidak pernah dihapus aplikasi ini; hapus hanya lewat file manager.
+ * Layar "File yang aku amankan" (PRD §4.10): file yang dipindah ke folder
+ * isolasi. Tiap baris punya tombol "Kembalikan" (pindah kembali ke lokasi
+ * asal). Deliberately TIDAK ADA tombol hapus — file tidak pernah dihapus
+ * aplikasi ini; hapus hanya lewat file manager.
  */
 @Composable
 fun IsolatedFilesScreen(
@@ -694,7 +817,7 @@ fun IsolatedFilesScreen(
                 )
             }
             Text(
-                text = "File Diisolasi",
+                text = "File yang aku amankan",
                 color = Color.White,
                 fontFamily = OutfitFontFamily,
                 fontSize = 20.sp,
@@ -706,9 +829,15 @@ fun IsolatedFilesScreen(
                 .padding(16.dp)
                 .verticalScroll(rememberScrollState())
         ) {
+            Text(
+                text = "Tidak ada yang dihapus — bisa dikembalikan kapan saja.",
+                color = colors.mutedText,
+                fontSize = 14.sp
+            )
+            Spacer(modifier = Modifier.height(12.dp))
             if (!shizukuActive) {
                 Text(
-                    text = "Shizuku mati — tombol Kembalikan belum bisa jalan " +
+                    text = "Shizuku mati — aku belum bisa mengembalikan file " +
                         "sampai Shizuku aktif.",
                     color = colors.warnText,
                     fontSize = 14.sp
@@ -717,14 +846,8 @@ fun IsolatedFilesScreen(
             }
             if (files.isEmpty()) {
                 Text(
-                    text = "Belum ada file yang diisolasi.",
+                    text = "Belum ada file yang aku amankan.",
                     color = colors.mutedText
-                )
-                Text(
-                    text = "File yang dipindah ke sini tidak pernah dihapus aplikasi ini.",
-                    color = colors.mutedText,
-                    fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 4.dp)
                 )
             } else {
                 files.forEach { file ->
@@ -736,7 +859,7 @@ fun IsolatedFilesScreen(
                         )
                         Text(
                             text = "${FileScanner.formatSize(file.size)} — " +
-                                "diisolasi ${formatDateTime(file.isolatedAt)}",
+                                "aku amankan ${humanTime(file.isolatedAt)}",
                             color = colors.mutedText,
                             fontSize = 13.sp
                         )
@@ -753,13 +876,6 @@ fun IsolatedFilesScreen(
                     }
                 }
             }
-            Spacer(modifier = Modifier.height(8.dp))
-            Text(
-                text = "Tidak ada tombol hapus di aplikasi ini. " +
-                    "Hapus file hanya lewat file manager.",
-                color = colors.mutedText,
-                fontSize = 13.sp
-            )
             Spacer(modifier = Modifier.height(16.dp))
             OutlinedButton(onClick = onBack, modifier = Modifier.fillMaxWidth()) {
                 Text("Kembali")
@@ -768,7 +884,10 @@ fun IsolatedFilesScreen(
     }
 }
 
-/** Layar Pengaturan — tema, Shizuku, baterai, ambang deteksi (info), Tentang. */
+/**
+ * Layar Pengaturan — penjaga aktif, mode terang, Shizuku, baterai,
+ * cara deteksi (tiga aturan), Tentang, istirahatkan penjaga.
+ */
 @Composable
 fun SettingsScreen(
     darkTheme: Boolean,
@@ -779,7 +898,9 @@ fun SettingsScreen(
     onOpenShizuku: () -> Unit,
     onRequestBatteryOptimization: () -> Unit,
     onStopGuard: () -> Unit,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    guardEnabled: Boolean = true,
+    onToggleGuard: (Boolean) -> Unit = {}
 ) {
     val colors = LocalMotoColors.current
     Column(modifier = Modifier.fillMaxSize()) {
@@ -811,16 +932,54 @@ fun SettingsScreen(
                 .verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(20.dp)
         ) {
-            // Tampilan
+            // Penjaga aktif (sinkron dua arah dengan Beranda)
             Column {
-                Text(text = "Tampilan", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(8.dp))
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceBetween
                 ) {
-                    Text(text = "Mode Terang")
+                    Text(
+                        text = "Penjaga aktif",
+                        fontFamily = OutfitFontFamily,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
+                    Switch(
+                        checked = guardEnabled,
+                        onCheckedChange = onToggleGuard,
+                        colors = SwitchDefaults.colors(
+                            checkedThumbColor = Color.White,
+                            checkedTrackColor = GreenAccent,
+                            uncheckedThumbColor = Color.White,
+                            uncheckedTrackColor = Color.Gray
+                        )
+                    )
+                }
+                Text(
+                    text = if (guardEnabled) {
+                        "Aku jalan di latar belakang, cek tiap 30 detik."
+                    } else {
+                        "Aku mati. MediaProvider tidak dipantau."
+                    },
+                    color = colors.mutedText,
+                    fontSize = 13.sp
+                )
+            }
+
+            // Tampilan
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Text(
+                        text = "Mode Terang",
+                        fontFamily = OutfitFontFamily,
+                        fontSize = 18.sp,
+                        fontWeight = FontWeight.Bold
+                    )
                     Switch(
                         checked = !darkTheme,
                         onCheckedChange = { light -> onToggleTheme(!light) },
@@ -850,7 +1009,8 @@ fun SettingsScreen(
                 )
                 Text(
                     text = "Aktifkan ulang secara manual setiap HP restart: " +
-                        "WiFi/hotspot nyala, buka Shizuku, ketuk Start.",
+                        "WiFi/hotspot nyala, buka Shizuku, ketuk Start. " +
+                        "Pairing tersimpan, tanpa kode baru.",
                     color = colors.mutedText,
                     fontSize = 13.sp,
                     modifier = Modifier.padding(top = 4.dp)
@@ -865,7 +1025,7 @@ fun SettingsScreen(
                 ) { Text("Buka Shizuku") }
             }
 
-            // Baterai (V2-2, PRD §4.6): lewati optimasi baterai supaya
+            // Baterai (PRD §4.6): lewati optimasi baterai supaya
             // service tidak dimatikan sistem saat HP tidur.
             Column {
                 Text(
@@ -878,9 +1038,9 @@ fun SettingsScreen(
                 Text(
                     text = "Optimasi baterai: " +
                         if (batteryOptimizationIgnored) {
-                            "sudah dilewati — penjaga tidak dimatikan sistem"
+                            "sudah dilewati — aku tidak dimatikan sistem"
                         } else {
-                            "masih aktif — penjaga bisa dimatikan sistem saat tidur"
+                            "masih aktif — aku bisa dimatikan sistem saat HP tidur"
                         },
                     fontSize = 14.sp
                 )
@@ -896,19 +1056,38 @@ fun SettingsScreen(
                 }
             }
 
-            // Ambang deteksi — V2-1: tampil sebagai info (belum bisa diubah).
+            // Cara deteksi — tiga aturan (V2-5). Info saja, belum bisa diubah.
             Column {
-                Text(text = "Ambang Deteksi", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
-                Spacer(modifier = Modifier.height(8.dp))
-                Text(text = "CPU proses di atas 80%", fontSize = 14.sp)
-                Text(text = "Thread dominan ≥ 70% dari CPU proses", fontSize = 14.sp)
-                Text(text = "Pola menetap 2 cek berturut-turut", fontSize = 14.sp)
-                Text(text = "Cek tiap 30 detik", fontSize = 14.sp)
                 Text(
-                    text = "Mengubah ambang menyusul di tahap berikutnya.",
+                    text = "Cara aku mendeteksi loop",
+                    fontFamily = OutfitFontFamily,
+                    fontSize = 18.sp,
+                    fontWeight = FontWeight.Bold
+                )
+                Spacer(modifier = Modifier.height(8.dp))
+                Text(
+                    text = "1. Satu thread mendominasi — CPU di atas 80% dan " +
+                        "satu thread menyumbang 70% atau lebih, selama 1 menit.",
+                    fontSize = 14.sp
+                )
+                Text(
+                    text = "2. CPU sangat tinggi — di atas 150% selama 1 menit, " +
+                        "berapa pun pembagian thread-nya.",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Text(
+                    text = "3. Jaring pengaman — CPU di atas 80% selama " +
+                        "5 menit tidak berhenti-berhenti.",
+                    fontSize = 14.sp,
+                    modifier = Modifier.padding(top = 4.dp)
+                )
+                Text(
+                    text = "Aku cek tiap 30 detik. Suhu hanya kucatat, bukan " +
+                        "syarat. Force-stop otomatis maks 3 kali per jam.",
                     color = colors.mutedText,
                     fontSize = 13.sp,
-                    modifier = Modifier.padding(top = 4.dp)
+                    modifier = Modifier.padding(top = 6.dp)
                 )
             }
 
@@ -916,7 +1095,7 @@ fun SettingsScreen(
             Column {
                 Text(text = "Tentang", fontFamily = OutfitFontFamily, fontSize = 18.sp, fontWeight = FontWeight.Bold)
                 Spacer(modifier = Modifier.height(8.dp))
-                Text(text = "MotoWatchdog 2.0-v2-3", fontSize = 14.sp)
+                Text(text = "MotoWatchdog 2.0-v2-5", fontSize = 14.sp)
                 Text(text = "Dibuat oleh adhw", fontSize = 14.sp)
                 Text(
                     text = "Penjaga MediaProvider untuk Motorola Moto G86 Power. " +
@@ -931,7 +1110,7 @@ fun SettingsScreen(
                 onClick = onStopGuard,
                 modifier = Modifier.fillMaxWidth()
             ) {
-                Text("Matikan Penjaga")
+                Text("Istirahatkan penjaga")
             }
         }
     }
@@ -940,7 +1119,7 @@ fun SettingsScreen(
 /**
  * Dock bawah (Leaf Tabs, UI_DESIGN-v2.md): navigasi Beranda / Task Manager /
  * Riwayat / Pengaturan. Tetap di bawah di semua layar, yang aktif ditandai
- * aksen hijau. Ini yang bikin V2-2 kelihatan beda dari v1.
+ * aksen hijau.
  */
 @Composable
 fun BottomDock(current: ScreenTab, onSelect: (ScreenTab) -> Unit) {
