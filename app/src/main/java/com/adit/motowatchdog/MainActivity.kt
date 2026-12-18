@@ -47,12 +47,13 @@ class MainActivity : ComponentActivity() {
     ) { startGuardIfEnabled() }
 
     /**
-     * Izin baca media (V2-3, kartu tersangka): foto + video, Android 13+.
-     * Hasil dibaca saat loadSuspects; kalau ditolak, kartu berkata jujur.
+     * Izin baca media (kartu file pemicu): foto + video, Android 13+.
+     * Setelah Adit menjawab, muat ulang kartu supaya langsung tampil
+     * bila izin baru saja diberikan.
      */
     private val mediaPermissionLauncher = registerForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions()
-    ) { /* tidak ada aksi langsung */ }
+    ) { viewModel.loadSuspects() }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -67,11 +68,13 @@ class MainActivity : ComponentActivity() {
                 val guardEnabled by viewModel.guardEnabled.collectAsState()
                 var tab by remember { mutableStateOf(ScreenTab.BERANDA) }
 
-                // Kartu tersangka + file diisolasi (V2-3).
+                // Kartu file pemicu + file yang diamankan.
                 val lastLoopTime by viewModel.lastLoopTime.collectAsState()
                 val suspects by viewModel.suspects.collectAsState()
                 val suspectsLoading by viewModel.suspectsLoading.collectAsState()
                 val suspectsError by viewModel.suspectsError.collectAsState()
+                val suspectsPermissionError by
+                    viewModel.suspectsPermissionError.collectAsState()
                 val isolatedFiles by viewModel.isolatedFiles.collectAsState()
                 val isolating by viewModel.isolating.collectAsState()
                 var showIsolated by remember { mutableStateOf(false) }
@@ -105,7 +108,7 @@ class MainActivity : ComponentActivity() {
                         modifier = Modifier.padding(padding)
                     ) {
                         if (showIsolated) {
-                            // Layar File Diisolasi (V2-3) — di luar 4 tab dock.
+                            // Layar File yang aku amankan — di luar 4 tab dock.
                             IsolatedFilesScreen(
                                 files = isolatedFiles,
                                 shizukuActive = status.shizukuRunning && status.shizukuGranted,
@@ -132,12 +135,14 @@ class MainActivity : ComponentActivity() {
                                 suspects = suspects,
                                 suspectsLoading = suspectsLoading,
                                 suspectsError = suspectsError,
+                                suspectsPermissionError = suspectsPermissionError,
                                 isolatedCount = isolatedFiles.size,
                                 isolating = isolating,
                                 onIsolateSuspect = { viewModel.isolateSuspect(it) },
                                 onDismissSuspect = { viewModel.dismissSuspect(it) },
                                 onShowIsolated = { showIsolated = true },
-                                onRequestMediaPermission = { requestMediaPermissionIfNeeded() }
+                                onRequestMediaPermission = { requestMediaPermissionIfNeeded() },
+                                onRetrySuspects = { viewModel.loadSuspects() }
                             )
                             ScreenTab.TASK_MANAGER -> TaskManagerScreen(
                                 processes = processes,
@@ -171,7 +176,9 @@ class MainActivity : ComponentActivity() {
                                     viewModel.stopGuardCompletely()
                                     finishAndRemoveTask()
                                 },
-                                onBack = { tab = ScreenTab.BERANDA }
+                                onBack = { tab = ScreenTab.BERANDA },
+                                guardEnabled = guardEnabled,
+                                onToggleGuard = { viewModel.setGuard(it) }
                             )
                         }
                     }
@@ -214,8 +221,8 @@ class MainActivity : ComponentActivity() {
     }
 
     /**
-     * Minta izin baca foto + video (V2-3, kartu tersangka) — Android 13+.
-     * Sekali saja; kalau ditolak, kartu tersangka berkata jujur di layar.
+     * Minta izin baca foto + video (kartu file pemicu) — Android 13+.
+     * Sekali saja; kalau ditolak, kartu berkata jujur di layar.
      */
     private fun requestMediaPermissionIfNeeded() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&

@@ -8,6 +8,7 @@ import android.content.Intent
 import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
+import android.util.Log
 import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
@@ -22,7 +23,9 @@ import com.adit.motowatchdog.data.WatchStatus
 import com.adit.motowatchdog.service.WatchdogService
 import com.adit.motowatchdog.shizuku.ShizukuManager
 import com.adit.motowatchdog.shizuku.ShizukuManager.ProcessInfo
+import com.adit.motowatchdog.shizuku.ShizukuManager.ProcessSnapshot
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -68,14 +71,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _hottestThread = MutableStateFlow<String?>(null)
     val hottestThread: StateFlow<String?> = _hottestThread.asStateFlow()
 
-    /** Muat ulang daftar proses lewat Shizuku. */
+    /**
+     * Snapshot proses terakhir (V2-5): CPU sesaat dihitung dari selisih
+     * ticks dua snapshot, bukan rata-rata seumur proses dari ps.
+     */
+    private var prevSnapshot: ProcessSnapshot? = null
+
+    /** Ukur ulang daftar proses lewat Shizuku (CPU sesaat, urut terbesar). */
     fun loadProcesses() {
         viewModelScope.launch {
             _processesLoading.value = true
             _processesError.value = null
-            val list = withContext(Dispatchers.IO) { ShizukuManager.listProcesses() }
+            val list = measureProcesses()
             if (list == null) {
-                _processesError.value = "Tidak bisa membaca daftar proses — " +
+                _processesError.value = "Aku tidak bisa membaca daftar proses — " +
                     "periksa Shizuku masih aktif."
                 _processes.value = emptyList()
             } else {
@@ -83,6 +92,64 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             }
             _processesLoading.value = false
         }
+    }
+
+    /**
+     * Ambil snapshot sekarang, lalu hitung CPU sesaat terhadap snapshot
+     * sebelumnya bila masih segar (1 detik sampai 2 menit). Kalau belum
+     * ada snapshot sebelumnya (pertama dibuka), ambil dua snapshot
+     * berjeda 1,5 detik supaya angka langsung nyata.
+     */
+    private suspend fun measureProcesses(): List<ProcessInfo>? =
+        withContext(Dispatchers.IO) {
+            val nowSnap = ShizukuManager.readProcessSnapshot()
+                ?: return@withContext null
+            val prev = prevSnapshot
+            val elapsedMs = if (prev != null) nowSnap.timeMs - prev.timeMs else 0L
+            val pair = if (prev != null && elapsedMs in 1_000..120_000) {
+                prev to nowSnap
+            } else {
+                delay(1_500)
+                val second = ShizukuManager.readProcessSnapshot()
+                    ?: return@withContext null
+                nowSnap to second
+            }
+            prevSnapshot = pair.second
+            computeProcessCpu(pair.first, pair.second)
+        }
+
+    /**
+     * CPU sesaat per proses dari selisih dua snapshot.
+     * 100 tick = 1 detik CPU, jadi cpu% = selisih ticks / detik berlalu.
+     * Proses yang baru muncul di snapshot kedua tampil 0% untuk sekali
+     * ukur ini (selisihnya belum diketahui), ukuran berikutnya nyata.
+     */
+    private fun computeProcessCpu(
+        first: ProcessSnapshot,
+        second: ProcessSnapshot
+    ): List<ProcessInfo> {
+        val elapsedSec = (second.timeMs - first.timeMs) / 1000f
+        if (elapsedSec <= 0f) return emptyList()
+        val result = ArrayList<ProcessInfo>()
+        for ((pid, ticks) in second.ticksByPid) {
+            val prevTicks = first.ticksByPid[pid]
+            var cpu = if (prevTicks != null) {
+                (ticks - prevTicks) / elapsedSec
+            } else {
+                0f
+            }
+            if (cpu < 0f) cpu = 0f
+            result.add(
+                ProcessInfo(
+                    pid = pid,
+                    name = second.nameByPid[pid] ?: "PID $pid",
+                    cpu = cpu,
+                    memKb = second.memKbByPid[pid] ?: 0L
+                )
+            )
+        }
+        result.sortByDescending { it.cpu }
+        return result
     }
 
     /** Pilih satu proses untuk dilihat detailnya (dan di-terminate). */
@@ -126,7 +193,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "TERMINATE",
                 statusNow.cpu ?: 0f,
                 statusNow.temp ?: 0f,
-                if (ok) "Dimatikan manual dari Task Manager: ${info.name} (PID ${info.pid})"
+                if (ok) "Aku matikan manual dari Task Manager: ${info.name} (PID ${info.pid})"
                 else "Gagal mematikan: ${info.name} (PID ${info.pid})"
             )
             _selectedProcess.value = null
@@ -134,7 +201,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         }
     }
 
-    /** Force-stop manual MediaProvider dari kartu MUTER! (saat batas otomatis habis). */
+    /** Hentikan MediaProvider manual (tombol "Hentikan Sekarang" di Beranda). */
     fun forceStopMediaProvider() {
         viewModelScope.launch {
             val ok = withContext(Dispatchers.IO) {
@@ -145,8 +212,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 "FORCE_STOP",
                 statusNow.cpu ?: 0f,
                 statusNow.temp ?: 0f,
-                if (ok) "Force-stop manual dari kartu MUTER!"
-                else "Force-stop manual GAGAL — perintah tidak jalan"
+                if (ok) "Dihentikan manual (tombol Hentikan Sekarang)"
+                else "Gagal menghentikan manual — perintah tidak jalan"
             )
         }
     }
@@ -165,6 +232,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     private val _suspectsError = MutableStateFlow<String?>(null)
     val suspectsError: StateFlow<String?> = _suspectsError.asStateFlow()
 
+    /**
+     * Benar hanya bila error kartu tersangka memang soal izin media.
+     * UI menampilkan tombol "Minta Izin Media" hanya untuk error ini;
+     * error lain dapat pesan jujur + tombol "Coba lagi" (V2-5).
+     */
+    private val _suspectsPermissionError = MutableStateFlow(false)
+    val suspectsPermissionError: StateFlow<Boolean> =
+        _suspectsPermissionError.asStateFlow()
+
     /** Path tersangka yang sudah diputuskan (diisolasi / dibiarkan) — sesi ini saja. */
     private val _dismissedSuspects = MutableStateFlow<Set<String>>(emptySet())
 
@@ -182,17 +258,23 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         viewModelScope.launch {
             _suspectsLoading.value = true
             _suspectsError.value = null
+            _suspectsPermissionError.value = false
             try {
                 val found = withContext(Dispatchers.IO) {
                     FileScanner.querySuspects(getApplication(), loopTime)
                 }
                 _suspects.value = found.filter { it.path !in _dismissedSuspects.value }
             } catch (e: SecurityException) {
-                _suspectsError.value = "Izin akses media belum diberikan — " +
-                    "kartu tersangka belum bisa tampil."
+                _suspectsPermissionError.value = true
+                _suspectsError.value = "Aku belum punya izin membaca foto dan " +
+                    "video, jadi belum bisa mencari file pemicunya."
                 _suspects.value = emptyList()
             } catch (e: Exception) {
-                _suspectsError.value = "Tidak bisa membaca daftar file media."
+                // Catat exception aslinya supaya diagnosis berikutnya
+                // tidak menebak-nebak (pelajaran bug LIMIT V2-3).
+                Log.e("MotoWatchdog", "Gagal membaca file media tersangka", e)
+                _suspectsError.value = "Aku tidak bisa membaca daftar file " +
+                    "media. Coba lagi sebentar lagi."
                 _suspects.value = emptyList()
             }
             _suspectsLoading.value = false
@@ -216,7 +298,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _isolating.value = true
             try {
                 if (!ShizukuManager.isRunning() || !ShizukuManager.hasPermission()) {
-                    toast("Shizuku mati — isolasi belum bisa jalan. Aktifkan Shizuku dulu.")
+                    toast("Shizuku mati — aku belum bisa memindahkan file. Aktifkan Shizuku dulu.")
                     return@launch
                 }
                 val dest = withContext(Dispatchers.IO) {
@@ -237,15 +319,15 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         "FILE_DIISOLASI",
                         statusNow.cpu ?: 0f,
                         statusNow.temp ?: 0f,
-                        "File ${file.name} dipindah ke folder isolasi " +
+                        "File ${file.name} aku pindah ke folder isolasi " +
                             "(kemungkinan pemicu loop)"
                     )
                     notifyIsolated(file.name)
                     _dismissedSuspects.value = _dismissedSuspects.value + file.path
                     _suspects.value = _suspects.value.filter { it.path != file.path }
-                    toast("File ${file.name} diisolasi.")
+                    toast("File ${file.name} sudah aku amankan.")
                 } else {
-                    toast("Gagal memindahkan file — coba lagi.")
+                    toast("Aku gagal memindahkan file — coba lagi.")
                 }
             } finally {
                 _isolating.value = false
@@ -260,7 +342,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
             _isolating.value = true
             try {
                 if (!ShizukuManager.isRunning() || !ShizukuManager.hasPermission()) {
-                    toast("Shizuku mati — kembalikan belum bisa jalan. Aktifkan Shizuku dulu.")
+                    toast("Shizuku mati — aku belum bisa mengembalikan file. Aktifkan Shizuku dulu.")
                     return@launch
                 }
                 val ok = withContext(Dispatchers.IO) {
@@ -273,11 +355,11 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                         "FILE_DIKEMBALIKAN",
                         statusNow.cpu ?: 0f,
                         statusNow.temp ?: 0f,
-                        "File ${file.fileName} dikembalikan ke ${file.originalPath}"
+                        "File ${file.fileName} aku kembalikan ke ${file.originalPath}"
                     )
-                    toast("File ${file.fileName} dikembalikan.")
+                    toast("File ${file.fileName} sudah aku kembalikan.")
                 } else {
-                    toast("Gagal mengembalikan file — coba lagi.")
+                    toast("Aku gagal mengembalikan file — coba lagi.")
                 }
             } finally {
                 _isolating.value = false
@@ -289,7 +371,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
     }
 
-    /** Notifikasi setelah file diisolasi (teks dari UI_DESIGN-v2.md). */
+    /** Notifikasi setelah file diamankan. */
     private fun notifyIsolated(fileName: String) {
         val context = getApplication<Application>()
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
@@ -299,8 +381,8 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         manager.createNotificationChannel(channel)
         val notification = NotificationCompat.Builder(context, "watchdog_alert")
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("File diisolasi")
-            .setContentText("File $fileName diisolasi, kemungkinan pemicu loop.")
+            .setContentTitle("File sudah aku amankan")
+            .setContentText("File $fileName aku pindah ke folder isolasi, kemungkinan pemicu loop.")
             .setAutoCancel(true)
             .build()
         manager.notify(NOTIF_ISOLATED_ID, notification)
@@ -323,7 +405,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         context.startActivity(intent)
     }
 
-    /** "Matikan Penjaga" (PRD §4.7): matikan service + cabut notifikasi. */
+    /** "Istirahatkan penjaga" (PRD §4.7): matikan service + cabut notifikasi. */
     fun stopGuardCompletely() {
         viewModelScope.launch {
             SettingsStore.setGuardEnabled(getApplication(), false)
