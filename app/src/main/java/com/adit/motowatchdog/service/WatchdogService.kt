@@ -33,13 +33,18 @@ import kotlinx.coroutines.runBlocking
  * Cek setiap 30 detik: suhu baterai (INFO SAJA, bukan syarat) + CPU MediaProvider
  * + CPU tiap thread-nya lewat Shizuku (baca saja).
  *
- * Deteksi loop dengan target ketat (PRD v2 §4.1): pola lengkap kalau
- * CPU proses > 80% DAN satu thread menyumbang ≥ 70% CPU proses,
- * pada 2 cek berturut-turut. Mesin status jujur (PRD v2 §4.2):
- * TENANG / WASPADA (CPU tinggi, pola belum lengkap) / MUTER! (pola lengkap).
- * Aturan keras: tidak pernah TENANG saat CPU > 80% menetap, apa pun suhunya.
+ * Deteksi loop tiga aturan (V2-5; aturan B dan C lahir dari kejadian
+ * 15 dan 18 Des 2026 — dua thread berputar bersamaan lolos dari aturan lama):
+ *  A. CPU > 80% DAN satu thread menyumbang ≥ 70% CPU proses, 2 cek berturut-turut.
+ *  B. CPU > 150%, 2 cek berturut-turut, berapa pun pembagian thread-nya.
+ *  C. Jaring pengaman: CPU > 80% selama 10 cek berturut-turut (5 menit)
+ *     tanpa A/B terpenuhi.
+ * Mesin status jujur (PRD v2 §4.2):
+ * TENANG / WASPADA (CPU tinggi, aturan belum terpenuhi) / MUTER! (salah satu
+ * aturan terpenuhi). Aturan keras: tidak pernah TENANG saat CPU > 80%
+ * menetap, apa pun suhunya.
  *
- * V2-2: kalau pola lengkap, force-stop otomatis lewat Shizuku
+ * Kalau MUTER!, force-stop otomatis lewat Shizuku
  * (PRD v2 §4.4, maks 3x per jam), catat ke riwayat, kirim notifikasi.
  * Tombol di kartu MUTER! tetap ada untuk force-stop manual.
  */
@@ -54,10 +59,16 @@ class WatchdogService : Service() {
         private const val CHANNEL_STATUS = "watchdog_status"
         private const val CHANNEL_ALERT = "watchdog_alert"
         private const val CHECK_INTERVAL_MS = 30_000L
+        /** Ambang CPU tinggi (aturan A dan C). */
         private const val CPU_THRESHOLD = 80f
+        /** Pangsa thread dominan untuk aturan A. */
         private const val THREAD_SHARE_THRESHOLD = 70f
-        /** Pola lengkap pada 2 cek berturut-turut (PRD v2 §4.1). */
+        /** Ambang CPU sangat tinggi untuk aturan B (dua thread berputar bersamaan). */
+        private const val CPU_HARD_THRESHOLD = 150f
+        /** Aturan A/B terpenuhi pada 2 cek berturut-turut (1 menit). */
         private const val PATTERN_SAMPLES_NEEDED = 2
+        /** Aturan C: CPU tinggi 10 cek berturut-turut (5 menit) = loop. */
+        private const val WASPADA_MAX_CHECKS = 10
         /** Di bawah ini loop dianggap berhenti. */
         private const val LOOP_STOPPED_CPU = 20f
         /** Batas force-stop otomatis per jam (PRD v2 §4.4). */
@@ -72,7 +83,12 @@ class WatchdogService : Service() {
     private var prevTicks: Long? = null
     private var prevTimeMs: Long = 0L
     private var prevThreadTicks: Map<Int, Long> = emptyMap()
+    /** Berapa cek berturut-turut aturan A terpenuhi. */
     private var patternCount = 0
+    /** Berapa cek berturut-turut CPU di atas 150% (aturan B). */
+    private var hardCount = 0
+    /** Berapa cek berturut-turut CPU di atas 80% (aturan C, jaring pengaman). */
+    private var highStreak = 0
     private var prevState: WatchState = WatchState.TENANG
     private var shizukuDeadLogged = false
 
@@ -80,7 +96,7 @@ class WatchdogService : Service() {
         super.onCreate()
         repo = WatchRepository.get(this)
         createChannels()
-        startForeground(NOTIF_ID, statusNotification("MotoWatchdog menjaga MediaProvider"))
+        startForeground(NOTIF_ID, statusNotification("Aku menjaga MediaProvider"))
         scope.launch {
             while (isActive) {
                 try {
@@ -95,7 +111,7 @@ class WatchdogService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_STOP) {
-            // "Matikan Penjaga" (PRD §4.7): cabut semua notifikasi, matikan service.
+            // "Istirahatkan penjaga" (PRD §4.7): cabut semua notifikasi, matikan service.
             notificationManager().cancel(ALERT_NOTIF_ID)
             notificationManager().cancel(WASPADA_NOTIF_ID)
             notificationManager().cancel(FORCE_STOP_NOTIF_ID)
@@ -162,6 +178,8 @@ class WatchdogService : Service() {
         prevTimeMs = 0L
         prevThreadTicks = emptyMap()
         patternCount = 0
+        hardCount = 0
+        highStreak = 0
         prevState = WatchState.TENANG
     }
 
@@ -189,7 +207,10 @@ class WatchdogService : Service() {
                 )
             }
             if (!shizukuDeadLogged) {
-                repo.log("SHIZUKU_MATI", 0f, temp, "Shizuku mati atau izin belum diberikan")
+                repo.log(
+                    "SHIZUKU_MATI", 0f, temp,
+                    "Shizuku mati atau izin belum diberikan — aku tidak bisa menjaga"
+                )
                 shizukuDeadLogged = true
             }
             return
@@ -200,7 +221,7 @@ class WatchdogService : Service() {
         if (pid == null) {
             if (prevState == WatchState.MUTER) {
                 notificationManager().cancel(ALERT_NOTIF_ID)
-                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider tidak ditemukan — proses berhenti")
+                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider berhenti — loop selesai")
             }
             resetDetectionState()
             repo.updateStatus {
@@ -217,7 +238,7 @@ class WatchdogService : Service() {
         if (stat == null) {
             if (prevState == WatchState.MUTER) {
                 notificationManager().cancel(ALERT_NOTIF_ID)
-                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider tidak bisa dibaca — proses berhenti")
+                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider tidak bisa dibaca — loop selesai")
             }
             resetDetectionState()
             repo.updateStatus {
@@ -236,12 +257,14 @@ class WatchdogService : Service() {
         if (prevPid != null && prevPid != pid) {
             if (prevState == WatchState.MUTER) {
                 notificationManager().cancel(ALERT_NOTIF_ID)
-                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider restart — proses lama berhenti")
+                repo.log("LOOP_BERHENTI", 0f, temp, "MediaProvider restart — loop lama selesai")
             }
             prevTicks = null
             prevTimeMs = 0L
             prevThreadTicks = emptyMap()
             patternCount = 0
+            hardCount = 0
+            highStreak = 0
             prevState = WatchState.TENANG
         }
         prevPid = pid
@@ -290,11 +313,27 @@ class WatchdogService : Service() {
 
         var state = prevState
         if (cpu != null) {
-            val pattern = cpu > CPU_THRESHOLD &&
+            // Tiga aturan loop (V2-5). Streak aturan C reset saat CPU
+            // kembali ke 80% atau di bawahnya.
+            val patternA = cpu > CPU_THRESHOLD &&
                 (dominantShare ?: 0f) >= THREAD_SHARE_THRESHOLD
-            patternCount = if (pattern) patternCount + 1 else 0
+            patternCount = if (patternA) patternCount + 1 else 0
+            hardCount = if (cpu > CPU_HARD_THRESHOLD) hardCount + 1 else 0
+            highStreak = if (cpu > CPU_THRESHOLD) highStreak + 1 else 0
+
+            // Aturan mana yang memicu MUTER! (null = belum ada yang terpenuhi).
+            val ruleText: String? = when {
+                patternCount >= PATTERN_SAMPLES_NEEDED ->
+                    "Satu thread mendominasi (${dominantThread ?: "?"}, " +
+                        "${dominantShare?.toInt() ?: 0}%)"
+                hardCount >= PATTERN_SAMPLES_NEEDED ->
+                    "CPU di atas 150% (dua thread berputar bersamaan)"
+                highStreak >= WASPADA_MAX_CHECKS ->
+                    "CPU tinggi 5 menit tidak berhenti-berhenti"
+                else -> null
+            }
             state = when {
-                cpu > CPU_THRESHOLD && patternCount >= PATTERN_SAMPLES_NEEDED -> WatchState.MUTER
+                ruleText != null -> WatchState.MUTER
                 cpu > CPU_THRESHOLD -> WatchState.WASPADA
                 else -> WatchState.TENANG
             }
@@ -303,21 +342,20 @@ class WatchdogService : Service() {
             if (state == WatchState.MUTER && prevState != WatchState.MUTER) {
                 repo.log(
                     "LOOP_TERDETEKSI", cpu, temp,
-                    "CPU di atas 80% dan ${dominantThread ?: "?"} " +
-                        "mendominasi ${dominantShare?.toInt() ?: 0}% — pola loop lengkap",
+                    ruleText ?: "Pola loop lengkap",
                     threadName = dominantThread,
                     threadShare = dominantShare
                 )
-                // V2-3: catat waktu loop — kartu tersangka mencari file media
+                // Catat waktu loop — kartu file pemicu mencari file media
                 // baru di sekitar jam ini (PRD §4.9).
                 SettingsStore.setLastLoopTime(this, now)
-                sendMuterAlert(cpu, dominantThread, dominantShare)
-                // V2-2: langsung force-stop otomatis (PRD §4.4).
+                sendMuterAlert(cpu, ruleText)
+                // Langsung force-stop otomatis (PRD §4.4).
                 autoForceStop(cpu, temp, dominantThread, dominantShare)
             } else if (state == WatchState.WASPADA && prevState == WatchState.TENANG) {
                 repo.log(
                     "WASPADA", cpu, temp,
-                    "CPU di atas 80% tapi pola loop belum lengkap — mengawasi",
+                    "CPU ${cpu.toInt()}% tapi pola loop belum lengkap — aku mengawasi",
                     threadName = dominantThread,
                     threadShare = dominantShare
                 )
@@ -325,7 +363,7 @@ class WatchdogService : Service() {
             } else if (prevState == WatchState.MUTER && state != WatchState.MUTER) {
                 notificationManager().cancel(ALERT_NOTIF_ID)
                 if (cpu < LOOP_STOPPED_CPU) {
-                    repo.log("LOOP_BERHENTI", cpu, temp, "CPU kembali normal")
+                    repo.log("LOOP_BERHENTI", cpu, temp, "CPU kembali normal — loop selesai")
                     sendLoopStopped(cpu, temp)
                 }
             }
@@ -346,18 +384,14 @@ class WatchdogService : Service() {
     }
 
     /** Notifikasi MUTER!: berbunyi dan menetap sampai loop berhenti atau dibuka. */
-    private fun sendMuterAlert(cpu: Float, thread: String?, share: Float?) {
-        val threadText = if (thread != null && share != null) {
-            ", $thread mendominasi ${share.toInt()}%"
-        } else {
-            ""
-        }
+    private fun sendMuterAlert(cpu: Float, ruleText: String?) {
+        val rule = if (ruleText != null) " $ruleText." else ""
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_dialog_alert)
-            .setContentTitle("MediaProvider lagi muter")
+            .setContentTitle("Baterai sedang terkuras!")
             .setContentText(
-                "CPU ${cpu.toInt()}%$threadText. " +
-                    "MotoWatchdog akan force-stop."
+                "MediaProvider muter (CPU ${cpu.toInt()}%).$rule " +
+                    "Aku hentikan sekarang."
             )
             .setContentIntent(openAppIntent())
             .setDefaults(NotificationCompat.DEFAULT_ALL)
@@ -376,8 +410,8 @@ class WatchdogService : Service() {
         }
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("MediaProvider CPU tinggi")
-            .setContentText("CPU ${cpu.toInt()}%$threadText — mengawasi…")
+            .setContentTitle("Ada yang mulai aneh")
+            .setContentText("CPU MediaProvider ${cpu.toInt()}%$threadText — aku mengawasi…")
             .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .build()
@@ -399,7 +433,7 @@ class WatchdogService : Service() {
             repo.log(
                 "FORCE_STOP_LIMIT", cpu, temp,
                 "Loop kambuh terus — sudah $FORCE_STOP_MAX_PER_HOUR" +
-                    "x force-stop dalam 1 jam, perlu dicek manual",
+                    "x aku hentikan dalam 1 jam, perlu dicek manual",
                 threadName = thread,
                 threadShare = share
             )
@@ -408,7 +442,7 @@ class WatchdogService : Service() {
                 .setContentTitle("Loop kambuh terus")
                 .setContentText(
                     "Sudah $FORCE_STOP_MAX_PER_HOUR" +
-                        "x force-stop dalam 1 jam. Buka aplikasi untuk hentikan manual."
+                        "x aku hentikan dalam 1 jam. Buka aplikasi untuk hentikan manual."
                 )
                 .setContentIntent(openAppIntent())
                 .setAutoCancel(true)
@@ -420,14 +454,16 @@ class WatchdogService : Service() {
         if (ok) {
             repo.log(
                 "FORCE_STOP", cpu, temp,
-                "Force-stop otomatis MediaProvider (ke-${used + 1} dalam 1 jam)",
+                "Aku hentikan otomatis (ke-${used + 1} dalam 1 jam)",
                 threadName = thread,
                 threadShare = share
             )
             val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
                 .setSmallIcon(android.R.drawable.ic_dialog_info)
-                .setContentTitle("Loop dihentikan otomatis")
-                .setContentText("MediaProvider di-force-stop. Mengawasi apakah kambuh lagi.")
+                .setContentTitle("Sudah aku hentikan")
+                .setContentText(
+                    "MediaProvider aku force-stop. Aku awasi apakah kambuh lagi."
+                )
                 .setContentIntent(openAppIntent())
                 .setAutoCancel(true)
                 .build()
@@ -435,7 +471,7 @@ class WatchdogService : Service() {
         } else {
             repo.log(
                 "FORCE_STOP", cpu, temp,
-                "Force-stop otomatis GAGAL — perintah tidak jalan",
+                "Aku gagal menghentikan MediaProvider — perintah tidak jalan",
                 threadName = thread,
                 threadShare = share
             )
@@ -446,7 +482,10 @@ class WatchdogService : Service() {
         val notification = NotificationCompat.Builder(this, CHANNEL_ALERT)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
             .setContentTitle("Loop berhenti")
-            .setContentText("CPU MediaProvider kembali ${cpu.toInt()}%, suhu ${temp}°C.")
+            .setContentText(
+                "CPU MediaProvider kembali ${cpu.toInt()}%, suhu ${temp}°C. " +
+                    "HP kamu aman lagi."
+            )
             .setContentIntent(openAppIntent())
             .setAutoCancel(true)
             .build()
