@@ -1,6 +1,7 @@
 package com.adit.motowatchdog.data
 
 import android.Manifest
+import android.content.ContentUris
 import android.content.Context
 import android.content.pm.PackageManager
 import android.os.Build
@@ -10,13 +11,17 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import java.util.Locale
 
-/** Satu file media: nama, folder, ukuran, jam dibuat, path lengkap. */
+/** Satu file media: nama, folder, ukuran, jam dibuat, path, dan URI MediaStore. */
 data class MediaFile(
     val name: String,
     val folder: String,
     val size: Long,
     val addedAt: Long,
-    val path: String
+    val path: String,
+    /** URI konten untuk thumbnail nyata; kosong bila tidak terbaca. */
+    val contentUri: String = "",
+    /** Benar bila baris ini berasal dari koleksi video MediaStore. */
+    val isVideo: Boolean = false
 )
 
 /**
@@ -51,10 +56,15 @@ object FileScanner {
             val startSec = (loopTimeMs - 6 * 3_600_000L) / 1000
             val endSec = (loopTimeMs + 3_600_000L) / 1000
             val found = ArrayList<MediaFile>()
-            val uris = ArrayList<android.net.Uri>()
-            if (canImages) uris.add(MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
-            if (canVideo) uris.add(MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
+            val collections = ArrayList<Pair<android.net.Uri, Boolean>>()
+            if (canImages) {
+                collections.add(MediaStore.Images.Media.EXTERNAL_CONTENT_URI to false)
+            }
+            if (canVideo) {
+                collections.add(MediaStore.Video.Media.EXTERNAL_CONTENT_URI to true)
+            }
             val projection = arrayOf(
+                MediaStore.MediaColumns._ID,
                 MediaStore.MediaColumns.DISPLAY_NAME,
                 MediaStore.MediaColumns.RELATIVE_PATH,
                 MediaStore.MediaColumns.SIZE,
@@ -65,7 +75,7 @@ object FileScanner {
                 "${MediaStore.MediaColumns.DATE_ADDED} >= ? AND " +
                     "${MediaStore.MediaColumns.DATE_ADDED} <= ?"
             val args = arrayOf(startSec.toString(), endSec.toString())
-            for (uri in uris) {
+            for ((uri, isVideo) in collections) {
                 // JANGAN taruh LIMIT di sortOrder: MediaStore Android 16
                 // menolaknya dengan exception (bug kartu tersangka V2-3).
                 // Urut terbaru dulu; batas 5 diambil di kode di bawah.
@@ -73,6 +83,8 @@ object FileScanner {
                     uri, projection, selection, args,
                     "${MediaStore.MediaColumns.DATE_ADDED} DESC"
                 )?.use { cursor ->
+                    val idIdx =
+                        cursor.getColumnIndexOrThrow(MediaStore.MediaColumns._ID)
                     val nameIdx =
                         cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
                     val relIdx =
@@ -103,7 +115,12 @@ object FileScanner {
                                 },
                                 size = cursor.getLong(sizeIdx),
                                 addedAt = cursor.getLong(addedIdx) * 1000,
-                                path = path
+                                path = path,
+                                contentUri = ContentUris.withAppendedId(
+                                    uri,
+                                    cursor.getLong(idIdx)
+                                ).toString(),
+                                isVideo = isVideo
                             )
                         )
                         collected++
