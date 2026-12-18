@@ -5,5 +5,9 @@
         <item name="colorPrimary">@color/launcher_bg</item>
         <item name="colorPrimaryVariant">@color/launcher_bg</item>
         <item name="colorOnPrimary">@android:color/white</item>
+        <!-- Bilah status/navigasi mengikuti latar mockup, bukan ungu bawaan Material -->
+        <item name="android:statusBarColor">#081A10</item>
+        <item name="android:navigationBarColor">#081A10</item>
+        <item name="android:windowLightStatusBar">false</item>
     </style>
 </resources>
