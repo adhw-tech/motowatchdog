@@ -8,7 +8,6 @@ import android.util.Size
 import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
@@ -62,6 +61,7 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
@@ -362,11 +362,7 @@ internal fun InkSwitch(
         animationSpec = tween(320, easing = FastOutSlowInEasing),
         label = "inkSwitchKnob"
     )
-    val knobColor by animateColorAsState(
-        targetValue = if (checked) colors.switchOnKnob else colors.switchOffKnob,
-        animationSpec = tween(240),
-        label = "inkSwitchKnobColor"
-    )
+    val knobColor = lerp(colors.switchOffKnob, colors.switchOnKnob, progress)
     Box(
         modifier = modifier
             .size(width = 56.dp, height = 32.dp)
@@ -397,7 +393,7 @@ internal fun InkSwitch(
                 .offset(x = knobOffset, y = 4.dp)
                 .size(24.dp)
                 .clip(CircleShape)
-                .background(knobColor)
+                .background(color = knobColor)
         )
     }
 }
@@ -419,7 +415,7 @@ internal fun <T> SegmentedControl(
     Row(
         modifier = modifier
             .clip(RoundedCornerShape(12.dp))
-            .background(colors.panel2)
+            .background(color = colors.panel2)
             .border(1.dp, colors.line, RoundedCornerShape(12.dp))
             .padding(3.dp),
         horizontalArrangement = Arrangement.spacedBy(3.dp)
@@ -431,7 +427,7 @@ internal fun <T> SegmentedControl(
                     .weight(1f)
                     .height(38.dp)
                     .clip(RoundedCornerShape(9.dp))
-                    .background(if (active) colors.accent else Color.Transparent)
+                    .background(color = if (active) colors.accent else Color.Transparent)
                     .clickable { onSelect(option.value) }
                     .padding(horizontal = 6.dp),
                 horizontalArrangement = Arrangement.Center,
