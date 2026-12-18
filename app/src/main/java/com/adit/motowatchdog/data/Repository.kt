@@ -19,9 +19,9 @@ private val Context.dataStore: DataStore<Preferences> by preferencesDataStore(na
 enum class WatchState {
     /** CPU normal. */
     TENANG,
-    /** CPU > 80% tapi pola loop belum lengkap (thread dominan < 70% / belum menetap). */
+    /** CPU > 80% tapi belum ada aturan loop yang terpenuhi. */
     WASPADA,
-    /** Pola loop lengkap dan menetap: CPU > 80% dan satu thread ≥ 70%. */
+    /** Salah satu dari tiga aturan loop terpenuhi (V2-5). */
     MUTER
 }
 

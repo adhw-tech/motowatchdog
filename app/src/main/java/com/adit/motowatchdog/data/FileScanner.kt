@@ -20,32 +20,40 @@ data class MediaFile(
 )
 
 /**
- * Pembaca file media baru (V2-3, PRD §4.9 — kartu "Tersangka Terakhir").
+ * Pembaca file media baru (PRD §4.9 — kartu "File yang mungkin jadi pemicu").
  *
  * Mencari foto/video di MediaStore yang masuk di sekitar waktu loop
  * terdeteksi (6 jam sebelum sampai 1 jam sesudah). File pemicu loop
  * biasanya masuk tidak lama sebelum MediaProvider mulai muter.
- * Butuh izin READ_MEDIA_IMAGES / READ_MEDIA_VIDEO (Android 13+);
- * tanpa izin, lempar SecurityException supaya UI berkata jujur.
+ *
+ * Izin dicek per jenis media (V2-5): foto hanya dibaca bila
+ * READ_MEDIA_IMAGES diberikan, video hanya bila READ_MEDIA_VIDEO
+ * diberikan. SecurityException hanya dilempar bila keduanya tidak ada,
+ * supaya UI bisa membedakan error izin dari error lain.
  */
 object FileScanner {
 
     suspend fun querySuspects(context: Context, loopTimeMs: Long): List<MediaFile> =
         withContext(Dispatchers.IO) {
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+            // Izin per jenis media: baca yang diizinkan saja.
+            // Di bawah Android 13 tidak ada izin media terpisah.
+            val canImages = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
                 ContextCompat.checkSelfPermission(
                     context, Manifest.permission.READ_MEDIA_IMAGES
-                ) != PackageManager.PERMISSION_GRANTED
-            ) {
+                ) == PackageManager.PERMISSION_GRANTED
+            val canVideo = Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
+                ContextCompat.checkSelfPermission(
+                    context, Manifest.permission.READ_MEDIA_VIDEO
+                ) == PackageManager.PERMISSION_GRANTED
+            if (!canImages && !canVideo) {
                 throw SecurityException("Izin akses media belum diberikan")
             }
             val startSec = (loopTimeMs - 6 * 3_600_000L) / 1000
             val endSec = (loopTimeMs + 3_600_000L) / 1000
             val found = ArrayList<MediaFile>()
-            val uris = listOf(
-                MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
-                MediaStore.Video.Media.EXTERNAL_CONTENT_URI
-            )
+            val uris = ArrayList<android.net.Uri>()
+            if (canImages) uris.add(MediaStore.Images.Media.EXTERNAL_CONTENT_URI)
+            if (canVideo) uris.add(MediaStore.Video.Media.EXTERNAL_CONTENT_URI)
             val projection = arrayOf(
                 MediaStore.MediaColumns.DISPLAY_NAME,
                 MediaStore.MediaColumns.RELATIVE_PATH,
@@ -58,9 +66,12 @@ object FileScanner {
                     "${MediaStore.MediaColumns.DATE_ADDED} <= ?"
             val args = arrayOf(startSec.toString(), endSec.toString())
             for (uri in uris) {
+                // JANGAN taruh LIMIT di sortOrder: MediaStore Android 16
+                // menolaknya dengan exception (bug kartu tersangka V2-3).
+                // Urut terbaru dulu; batas 5 diambil di kode di bawah.
                 context.contentResolver.query(
                     uri, projection, selection, args,
-                    "${MediaStore.MediaColumns.DATE_ADDED} DESC LIMIT 5"
+                    "${MediaStore.MediaColumns.DATE_ADDED} DESC"
                 )?.use { cursor ->
                     val nameIdx =
                         cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DISPLAY_NAME)
@@ -72,7 +83,9 @@ object FileScanner {
                         cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATE_ADDED)
                     val dataIdx =
                         cursor.getColumnIndexOrThrow(MediaStore.MediaColumns.DATA)
-                    while (cursor.moveToNext()) {
+                    // Sudah urut terbaru dulu: cukup 5 teratas per jenis media.
+                    var collected = 0
+                    while (collected < 5 && cursor.moveToNext()) {
                         val name = cursor.getString(nameIdx) ?: continue
                         val rel = cursor.getString(relIdx) ?: ""
                         val data = cursor.getString(dataIdx)
@@ -93,6 +106,7 @@ object FileScanner {
                                 path = path
                             )
                         )
+                        collected++
                     }
                 }
             }
