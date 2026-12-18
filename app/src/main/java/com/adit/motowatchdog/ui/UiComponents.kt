@@ -927,8 +927,8 @@ internal fun MediaThumbnail(
                     radius = this.size.minDimension * 0.16f,
                     center = Offset(this.size.width * 0.72f, this.size.height * 0.28f)
                 )
-                val canvasWidth = size.width
-                val canvasHeight = size.height
+                val canvasWidth = this.size.width
+                val canvasHeight = this.size.height
                 val mountains = Path().apply {
                     moveTo(0f, canvasHeight)
                     lineTo(canvasWidth * 0.34f, canvasHeight * 0.48f)
