@@ -6,14 +6,15 @@ import rikka.shizuku.Shizuku
 /**
  * Akses Shizuku (izin tingkat ADB, tanpa root).
  *
- * V2-2 — BACA + AKSI. Perintah yang dipakai:
+ * BACA + AKSI. Perintah yang dipakai:
  *  - pidof com.google.android.providers.media.module (cari PID)
  *  - cat /proc/<pid>/stat (baca CPU time proses)
- *  - cat /proc/<pid>/task/<tid>/stat (baca CPU time tiap thread — deteksi pola loop)
+ *  - cat stat semua thread di /proc/<pid>/task/<tid>/stat (deteksi pola loop)
+ *  - cat stat semua proses di /proc (snapshot ticks Task Manager, V2-5)
+ *  - ps -A -o PID,VSZ,NAME (nama + memori proses untuk Task Manager)
  *  - am force-stop <package> (hentikan loop / terminate aplikasi — HANYA target
  *    atau paket yang dipilih Adit di Task Manager, tidak pernah proses lain)
  *  - kill <pid> (terminate proses tanpa package, dari Task Manager)
- *  - ps -A -o PID,PCPU,VSZ,NAME (daftar proses untuk Task Manager)
  * TIDAK ada perintah hapus, tidak ada perintah ubah sistem.
  */
 object ShizukuManager {
@@ -29,13 +30,32 @@ object ShizukuManager {
     /** Satu thread: TID, nama (comm), dan total CPU time dalam tick. */
     data class ThreadCpu(val tid: Int, val name: String, val ticks: Long)
 
-    /** Satu baris daftar proses Task Manager. */
+    /**
+     * Satu baris daftar proses Task Manager.
+     * cpu adalah CPU SESAAT (%) hasil pengukuran dua snapshot (V2-5),
+     * bukan rata-rata seumur proses.
+     */
     data class ProcessInfo(
         val pid: Int,
         val name: String,
         val cpu: Float,
         /** Memori virtual (VSZ) dalam KB. */
         val memKb: Long
+    )
+
+    /**
+     * Snapshot mentah semua proses pada satu waktu (V2-5).
+     * ViewModel membandingkan dua snapshot untuk menghitung CPU sesaat:
+     * cpu% = selisih ticks / (detik berlalu x 100) x 100.
+     */
+    data class ProcessSnapshot(
+        val timeMs: Long,
+        /** Total CPU time (utime+stime, satuan tick) per PID. */
+        val ticksByPid: Map<Int, Long>,
+        /** Nama proses per PID (package lengkap dari ps). */
+        val nameByPid: Map<Int, String>,
+        /** Memori virtual (VSZ, KB) per PID. */
+        val memKbByPid: Map<Int, Long>
     )
 
     /**
@@ -80,7 +100,7 @@ object ShizukuManager {
         try {
             Shizuku.requestPermission(requestCode)
         } catch (e: Exception) {
-            // Shizuku belum jalan — pemanggil menampilkan kartu SHIZUKU MATI.
+            // Shizuku belum jalan — pemanggil menampilkan kartu bantuan.
         }
     }
 
@@ -197,37 +217,52 @@ object ShizukuManager {
     }
 
     /**
-     * Daftar semua proses untuk Task Manager (PRD §4.5), urut CPU terbesar.
-     * Coba kolom PCPU dulu; kalau perangkat tidak kenal, coba %CPU.
-     * Kembalikan null kalau Shizuku mati atau daftar tidak bisa dibaca.
+     * Ambil snapshot semua proses untuk Task Manager (PRD §4.5, V2-5).
+     *
+     * Ticks dibaca dari stat semua proses di /proc dalam satu perintah
+     * shell; nama lengkap + VSZ dari ps, digabung per PID. Nama dari ps
+     * lebih lengkap daripada comm di stat (comm terpotong 15 karakter),
+     * jadi comm hanya cadangan untuk PID yang tidak ada di keluaran ps.
+     *
+     * Sengaja TIDAK memakai kolom PCPU ps: itu rata-rata CPU seumur
+     * proses, jadi proses yang sedang muter 200% tampil cuma ~5%.
+     * CPU sesaat dihitung ViewModel dari selisih dua snapshot.
+     *
+     * Kembalikan null kalau Shizuku mati atau snapshot tidak bisa dibaca.
      */
-    fun listProcesses(): List<ProcessInfo>? {
-        // Coba kolom PCPU dulu; kalau kosong (perangkat tidak kenal), coba %CPU.
-        val first = parsePsOutput(runShell("ps -A -o PID,PCPU,VSZ,NAME"))
-        if (!first.isNullOrEmpty()) return first
-        val second = parsePsOutput(runShell("ps -A -o PID,%CPU,VSZ,NAME"))
-        if (!second.isNullOrEmpty()) return second
-        return null
-    }
-
-    /** Parse keluaran ps: 4 kolom PID, CPU%, VSZ, NAME. Null kalau kosong. */
-    private fun parsePsOutput(out: String?): List<ProcessInfo>? {
-        if (out.isNullOrBlank()) return null
-        val result = ArrayList<ProcessInfo>()
-        for (line in out.lines()) {
-            val trimmed = line.trim()
-            if (trimmed.isEmpty() || trimmed.startsWith("PID")) continue
-            // 4 kolom: PID, CPU%, VSZ, NAME (nama bisa mengandung spasi).
-            val parts = trimmed.split("\\s+".toRegex(), 4)
-            if (parts.size < 4) continue
-            val pid = parts[0].toIntOrNull() ?: continue
-            val cpu = parts[1].toFloatOrNull() ?: 0f
-            val memKb = parts[2].toLongOrNull() ?: 0L
-            result.add(ProcessInfo(pid, parts[3], cpu, memKb))
+    fun readProcessSnapshot(): ProcessSnapshot? {
+        val timeMs = System.currentTimeMillis()
+        val statOut = runShell("cat /proc/[0-9]*/stat") ?: return null
+        val ticksByPid = HashMap<Int, Long>()
+        val commByPid = HashMap<Int, String>()
+        for (line in statOut.lines()) {
+            val parsed = parseStatLine(line.trim()) ?: continue
+            val (pid, comm, ticks) = parsed
+            ticksByPid[pid] = ticks.first + ticks.second
+            commByPid[pid] = comm
         }
-        if (result.isEmpty()) return null
-        result.sortByDescending { it.cpu }
-        return result
+        if (ticksByPid.isEmpty()) return null
+
+        val nameByPid = HashMap<Int, String>()
+        val memKbByPid = HashMap<Int, Long>()
+        val psOut = runShell("ps -A -o PID,VSZ,NAME")
+        if (psOut != null) {
+            for (line in psOut.lines()) {
+                val trimmed = line.trim()
+                if (trimmed.isEmpty() || trimmed.startsWith("PID")) continue
+                // 3 kolom: PID, VSZ, NAME (nama bisa mengandung spasi).
+                val parts = trimmed.split("\\s+".toRegex(), 3)
+                if (parts.size < 3) continue
+                val pid = parts[0].toIntOrNull() ?: continue
+                memKbByPid[pid] = parts[1].toLongOrNull() ?: 0L
+                nameByPid[pid] = parts[2]
+            }
+        }
+        // Cadangan nama dari comm untuk PID yang tidak terbaca ps.
+        for ((pid, comm) in commByPid) {
+            if (pid !in nameByPid) nameByPid[pid] = comm
+        }
+        return ProcessSnapshot(timeMs, ticksByPid, nameByPid, memKbByPid)
     }
 
     /**
