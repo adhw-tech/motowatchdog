@@ -1,11 +1,13 @@
 package com.adit.motowatchdog.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -13,35 +15,34 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.List
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Shield
 import androidx.compose.material.icons.filled.WarningAmber
-import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.Button
-import androidx.compose.material3.Card
-import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
-import androidx.compose.material3.LinearProgressIndicator
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -49,26 +50,349 @@ import com.adit.motowatchdog.shizuku.ShizukuManager
 import com.adit.motowatchdog.shizuku.ShizukuManager.ProcessInfo
 import kotlinx.coroutines.delay
 
-private fun formatMem(memKb: Long): String {
-    val mb = memKb / 1024f
-    return if (mb >= 1024f) "%.1f GB".format(mb / 1024f) else "%.0f MB".format(mb)
-}
+// Task Manager V2-6: rupa mockup, angka CPU sesaat dari logika V2-5.
 
-/**
- * Label manusia dari CPU sesaat (V2-5): di bawah 20% normal,
- * 20% sampai di bawah 60% keras, 60% ke atas sangat keras.
- * Angka CPU yang ditampilkan adalah CPU sesaat hasil pengukuran dua
- * snapshot, bukan rata-rata seumur proses.
- */
 private fun workLabel(cpu: Float): String = when {
-    cpu >= 60f -> "Bekerja sangat keras — ${cpu.toInt()}%"
+    cpu >= 60f -> "Bekerja sangat keras"
     cpu >= 20f -> "Bekerja keras"
     else -> "Bekerja normal"
 }
 
+@Composable
+fun TaskManagerScreen(
+    processes: List<ProcessInfo>,
+    loading: Boolean,
+    error: String?,
+    selected: ProcessInfo?,
+    shizukuRunning: Boolean,
+    shizukuGranted: Boolean,
+    isLooping: Boolean,
+    darkTheme: Boolean,
+    checkIntervalSec: Int,
+    onToggleTheme: () -> Unit,
+    onActivateShizuku: () -> Unit,
+    onRefresh: () -> Unit,
+    onSelect: (ProcessInfo?) -> Unit,
+    onTerminate: () -> Unit
+) {
+    val colors = LocalMotoColors.current
+    val shizukuActive = shizukuRunning && shizukuGranted
+    Column(modifier = Modifier.fillMaxSize()) {
+        MotoHeader(darkTheme = darkTheme, onToggleTheme = onToggleTheme)
+        ScreenHeading(
+            title = "Siapa yang sedang bekerja keras?",
+            subtitle = "Ini semua yang sedang jalan di HP kamu. Yang bekerja " +
+                "terlalu keras ada di paling atas, ketuk namanya lalu tahan " +
+                "tombol merah untuk menghentikannya."
+        )
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            MonoLabel(
+                text = "YANG PALING KERAS DI ATAS · AKU CEK TIAP " +
+                    "$checkIntervalSec DETIK",
+                color = colors.dim,
+                fontSize = 11.5f,
+                modifier = Modifier.weight(1f)
+            )
+            Box(
+                modifier = Modifier
+                    .size(36.dp)
+                    .clip(CircleShape)
+                    .background(colors.panel)
+                    .border(1.dp, colors.line, CircleShape)
+                    .clickable(enabled = shizukuActive && !loading, onClick = onRefresh),
+                contentAlignment = Alignment.Center
+            ) {
+                Icon(
+                    imageVector = Icons.Filled.Refresh,
+                    contentDescription = "Ukur lagi",
+                    tint = colors.highlight,
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+        }
+
+        Box(
+            modifier = Modifier
+                .weight(1f)
+                .fillMaxWidth()
+        ) {
+            when {
+                !shizukuActive -> {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        MotoPanel(
+                            modifier = Modifier.fillMaxWidth(),
+                            background = colors.alertCard,
+                            borderColor = colors.alertBorder,
+                            contentPadding = 20.dp
+                        ) {
+                            Column {
+                                Row(verticalAlignment = Alignment.CenterVertically) {
+                                    Icon(
+                                        imageVector = Icons.Filled.WarningAmber,
+                                        contentDescription = null,
+                                        tint = colors.red,
+                                        modifier = Modifier.size(24.dp)
+                                    )
+                                    Text(
+                                        text = "Aku butuh bantuanmu.",
+                                        color = colors.red,
+                                        fontFamily = OutfitFontFamily,
+                                        fontSize = 17.sp,
+                                        fontWeight = FontWeight.ExtraBold,
+                                        modifier = Modifier.padding(start = 9.dp)
+                                    )
+                                }
+                                Text(
+                                    text = "Shizuku mati, jadi aku tidak bisa " +
+                                        "membaca proses dan tidak bisa menghentikan " +
+                                        "apa pun sampai Shizuku aktif lagi.",
+                                    color = colors.text,
+                                    fontFamily = OutfitFontFamily,
+                                    fontSize = 14.5.sp,
+                                    lineHeight = 21.sp,
+                                    modifier = Modifier.padding(top = 10.dp, bottom = 14.dp)
+                                )
+                                MotoButton(
+                                    text = "Buka Shizuku",
+                                    onClick = onActivateShizuku,
+                                    style = MotoButtonStyle.RED,
+                                    modifier = Modifier.fillMaxWidth()
+                                )
+                            }
+                        }
+                    }
+                }
+                loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        PaperFoldLoader()
+                    }
+                }
+                error != null -> {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        MotoPanel(modifier = Modifier.fillMaxWidth()) {
+                            Column {
+                                Text(
+                                    text = error,
+                                    color = colors.red,
+                                    fontFamily = OutfitFontFamily,
+                                    fontSize = 14.5.sp,
+                                    lineHeight = 21.sp
+                                )
+                                MotoButton(
+                                    text = "Coba lagi",
+                                    onClick = onRefresh,
+                                    style = MotoButtonStyle.GHOST,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 14.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                processes.isEmpty() -> {
+                    Column(
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                        verticalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        MotoPanel(modifier = Modifier.fillMaxWidth()) {
+                            Column {
+                                Text(
+                                    text = "Tidak ada proses yang terbaca.",
+                                    color = colors.secondary,
+                                    fontFamily = OutfitFontFamily,
+                                    fontSize = 14.5.sp
+                                )
+                                MotoButton(
+                                    text = "Ukur lagi",
+                                    onClick = onRefresh,
+                                    style = MotoButtonStyle.GHOST,
+                                    modifier = Modifier
+                                        .fillMaxWidth()
+                                        .padding(top = 14.dp)
+                                )
+                            }
+                        }
+                    }
+                }
+                else -> {
+                    LazyColumn(
+                        modifier = Modifier.fillMaxSize(),
+                        contentPadding = PaddingValues(
+                            start = 16.dp,
+                            end = 16.dp,
+                            bottom = 12.dp
+                        ),
+                        verticalArrangement = Arrangement.spacedBy(10.dp)
+                    ) {
+                        items(processes, key = { it.pid }) { info ->
+                            ProcessRow(
+                                info = info,
+                                selected = selected?.pid == info.pid,
+                                isLooping = isLooping,
+                                onClick = { onSelect(info) }
+                            )
+                        }
+                    }
+                }
+            }
+        }
+
+        val selectedProtected = selected?.let {
+            ShizukuManager.isProtected(it.name)
+        } == true
+        Column(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 12.dp)
+        ) {
+            key(selected?.pid) {
+                HoldToConfirmButton(
+                    text = when {
+                        selected == null -> "Pilih proses dulu"
+                        selectedProtected -> "Terkunci, tidak bisa dihentikan"
+                        else -> "Tahan untuk menghentikan"
+                    },
+                    enabled = shizukuActive && selected != null && !selectedProtected,
+                    onConfirm = onTerminate
+                )
+            }
+            Text(
+                text = "Hold to Confirm · ui-moments — tahan 1,2 detik sampai " +
+                    "penuh, lepas untuk batal. Yang terkunci tidak bisa " +
+                    "dihentikan supaya HP tidak error.",
+                color = colors.dim,
+                fontFamily = OutfitFontFamily,
+                fontSize = 12.sp,
+                lineHeight = 17.sp,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 9.dp)
+            )
+        }
+    }
+}
+
+@Composable
+private fun ProcessRow(
+    info: ProcessInfo,
+    selected: Boolean,
+    isLooping: Boolean,
+    onClick: () -> Unit
+) {
+    val colors = LocalMotoColors.current
+    val protected = ShizukuManager.isProtected(info.name)
+    val isTarget = info.name == ShizukuManager.TARGET_PACKAGE
+    val danger = info.cpu >= 60f || (isTarget && isLooping)
+    val cpuColor = when {
+        info.cpu >= 60f -> colors.red
+        info.cpu >= 20f -> colors.amber
+        else -> colors.text
+    }
+    val shape = RoundedCornerShape(16.dp)
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .height(68.dp)
+            .clip(shape)
+            .background(if (selected) colors.panel3 else colors.panel)
+            .border(
+                width = if (selected) 1.5.dp else 1.dp,
+                color = if (selected) colors.accent else colors.line,
+                shape = shape
+            )
+            .clickable(onClick = onClick)
+            .padding(horizontal = 14.dp, vertical = 13.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Box(
+            modifier = Modifier
+                .size(38.dp)
+                .clip(RoundedCornerShape(11.dp))
+                .background(
+                    if (danger) colors.red.copy(alpha = 0.16f) else colors.panel3
+                ),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = when {
+                    protected -> Icons.Filled.Lock
+                    isTarget -> Icons.Filled.Shield
+                    danger -> Icons.Filled.WarningAmber
+                    else -> Icons.Filled.List
+                },
+                contentDescription = if (protected) "Terkunci" else null,
+                tint = if (danger) colors.red else colors.highlight,
+                modifier = Modifier.size(19.dp)
+            )
+        }
+        Column(
+            modifier = Modifier
+                .padding(start = 12.dp)
+                .weight(1f)
+        ) {
+            Text(
+                text = info.name,
+                color = colors.text,
+                fontFamily = OutfitFontFamily,
+                fontSize = 14.5.sp,
+                lineHeight = 19.sp,
+                fontWeight = FontWeight.Bold,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis
+            )
+            Text(
+                text = if (protected) {
+                    "Terkunci, ini penting buat HP"
+                } else {
+                    workLabel(info.cpu)
+                },
+                color = if (protected) colors.dim else colors.secondary,
+                fontFamily = OutfitFontFamily,
+                fontSize = 12.5.sp,
+                lineHeight = 17.sp,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.padding(top = 2.dp)
+            )
+        }
+        Spacer(modifier = Modifier.width(10.dp))
+        Column(horizontalAlignment = Alignment.End) {
+            Text(
+                text = "${info.cpu.toInt()}%",
+                color = cpuColor,
+                fontFamily = RedHatMonoFontFamily,
+                fontSize = 17.sp,
+                lineHeight = 20.sp,
+                fontWeight = FontWeight.Bold
+            )
+            Text(
+                text = "CPU",
+                color = colors.dim,
+                fontFamily = RedHatMonoFontFamily,
+                fontSize = 10.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+    }
+}
+
 /**
- * Tombol Hold to Confirm (ui-moments, UI_DESIGN-v2.md): tahan 1,2 detik
- * untuk konfirmasi, lepas sebelum selesai = batal. Bar terisi selama menahan.
+ * Hold to Confirm ui-moments: tahan 1,2 detik sampai isian putih penuh;
+ * lepas sebelum penuh membatalkan.
  */
 @Composable
 fun HoldToConfirmButton(
@@ -77,11 +401,12 @@ fun HoldToConfirmButton(
     modifier: Modifier = Modifier,
     enabled: Boolean = true
 ) {
+    val colors = LocalMotoColors.current
     var holding by remember { mutableStateOf(false) }
     var progress by remember { mutableStateOf(0f) }
 
-    LaunchedEffect(holding) {
-        if (!holding) {
+    LaunchedEffect(holding, enabled) {
+        if (!holding || !enabled) {
             progress = 0f
             return@LaunchedEffect
         }
@@ -91,6 +416,7 @@ fun HoldToConfirmButton(
             progress = (elapsed / 1200f).coerceIn(0f, 1f)
             if (elapsed >= 1200) {
                 holding = false
+                progress = 0f
                 onConfirm()
                 break
             }
@@ -98,14 +424,14 @@ fun HoldToConfirmButton(
         }
     }
 
+    val shape = RoundedCornerShape(14.dp)
     Box(
         modifier = modifier
             .fillMaxWidth()
-            .height(48.dp)
-            .background(
-                if (enabled) Color(0xFFB3261E) else Color.Gray,
-                shape = MaterialTheme.shapes.medium
-            )
+            .height(46.dp)
+            .alpha(if (enabled) 1f else 0.45f)
+            .clip(shape)
+            .background(colors.redButton)
             .pointerInput(enabled) {
                 detectTapGestures(
                     onPress = {
@@ -118,288 +444,22 @@ fun HoldToConfirmButton(
             },
         contentAlignment = Alignment.Center
     ) {
-        // Bar pengisi selama tombol ditahan.
         Box(
             modifier = Modifier
                 .align(Alignment.CenterStart)
                 .fillMaxWidth(progress)
-                .height(48.dp)
-                .background(
-                    Color.White.copy(alpha = 0.25f),
-                    shape = MaterialTheme.shapes.medium
-                )
+                .height(46.dp)
+                .background(Color.White.copy(alpha = 0.32f))
         )
         Text(
-            text = if (enabled) text else "Terkunci — tidak bisa dihentikan",
+            text = text,
             color = Color.White,
+            fontFamily = OutfitFontFamily,
+            fontSize = 14.5.sp,
             fontWeight = FontWeight.Bold,
-            fontSize = 15.sp
-        )
-    }
-}
-
-/** Layar Task Manager bahasa manusia (PRD v2 §4.5, V2-5). */
-@Composable
-fun TaskManagerScreen(
-    processes: List<ProcessInfo>,
-    loading: Boolean,
-    error: String?,
-    selected: ProcessInfo?,
-    hottestThread: String?,
-    shizukuRunning: Boolean,
-    shizukuGranted: Boolean,
-    isLooping: Boolean,
-    onRefresh: () -> Unit,
-    onSelect: (ProcessInfo?) -> Unit,
-    onTerminate: () -> Unit
-) {
-    val colors = LocalMotoColors.current
-    Column(modifier = Modifier.fillMaxSize()) {
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .background(colors.headerBackground)
-                .padding(horizontal = 16.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                text = "Siapa yang sedang bekerja keras?",
-                color = Color.White,
-                fontFamily = OutfitFontFamily,
-                fontSize = 19.sp,
-                fontWeight = FontWeight.Bold,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = "${processes.size} proses",
-                color = Color.White.copy(alpha = 0.7f),
-                fontSize = 13.sp
-            )
-            IconButton(onClick = onRefresh) {
-                Icon(
-                    imageVector = Icons.Filled.Refresh,
-                    contentDescription = "Ukur lagi",
-                    tint = Color.White
-                )
-            }
-        }
-
-        if (!shizukuRunning || !shizukuGranted) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Card(
-                    colors = CardDefaults.cardColors(containerColor = colors.warnBackground),
-                    modifier = Modifier.fillMaxWidth()
-                ) {
-                    Row(
-                        modifier = Modifier.padding(16.dp),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.WarningAmber,
-                            contentDescription = null,
-                            tint = colors.warnText,
-                            modifier = Modifier.size(32.dp)
-                        )
-                        Text(
-                            text = "Aku butuh bantuanmu. Shizuku mati, jadi aku " +
-                                "tidak bisa membaca proses dan tidak bisa " +
-                                "menghentikan apa pun sampai Shizuku aktif lagi.",
-                            color = colors.warnText,
-                            fontSize = 14.sp,
-                            modifier = Modifier.padding(start = 12.dp)
-                        )
-                    }
-                }
-            }
-            return
-        }
-
-        if (loading) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                CircularProgressIndicator(color = GreenAccent)
-                Spacer(modifier = Modifier.height(12.dp))
-                Text(
-                    text = "Mengukur siapa yang bekerja keras…",
-                    color = colors.mutedText
-                )
-            }
-            return
-        }
-
-        if (error != null) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = error, color = colors.alertText, fontSize = 14.sp)
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onRefresh) { Text("Coba lagi") }
-            }
-            return
-        }
-
-        if (processes.isEmpty()) {
-            Column(modifier = Modifier.padding(16.dp)) {
-                Text(text = "Tidak ada proses yang terbaca.", color = colors.mutedText)
-                Spacer(modifier = Modifier.height(12.dp))
-                Button(onClick = onRefresh) { Text("Ukur lagi") }
-            }
-            return
-        }
-
-        LazyColumn(modifier = Modifier.fillMaxSize()) {
-            items(processes, key = { it.pid }) { info ->
-                ProcessRow(
-                    info = info,
-                    isLooping = isLooping,
-                    onClick = { onSelect(info) }
-                )
-            }
-        }
-    }
-
-    // Detail proses + hentikan (selalu konfirmasi dulu, tahan 1,2 detik).
-    if (selected != null) {
-        val protected = ShizukuManager.isProtected(selected.name)
-        val isTarget = selected.name == ShizukuManager.TARGET_PACKAGE
-        AlertDialog(
-            onDismissRequest = { onSelect(null) },
-            title = {
-                Text(
-                    text = selected.name,
-                    fontFamily = OutfitFontFamily,
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 18.sp
-                )
-            },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
-                    Text(
-                        text = workLabel(selected.cpu),
-                        fontWeight = FontWeight.Bold,
-                        fontSize = 16.sp
-                    )
-                    Text(
-                        text = "CPU sekarang: ${selected.cpu.toInt()}%",
-                        fontFamily = RedHatMonoFontFamily
-                    )
-                    Text(text = "PID: ${selected.pid}", fontFamily = RedHatMonoFontFamily)
-                    Text(text = "Memori: ${formatMem(selected.memKb)}")
-                    Text(text = "Thread terpanas: ${hottestThread ?: "Memuat…"}")
-                    if (isTarget) {
-                        Text(
-                            text = "Ini MediaProvider — yang aku jaga.",
-                            color = colors.alertText
-                        )
-                    }
-                    if (protected) {
-                        Text(
-                            text = "Terkunci — tidak bisa dihentikan. Proses " +
-                                "sistem ini kalau mati, HP bisa error.",
-                            color = colors.warnText
-                        )
-                    }
-                    Spacer(modifier = Modifier.height(8.dp))
-                    HoldToConfirmButton(
-                        text = "Tahan untuk menghentikan",
-                        onConfirm = onTerminate,
-                        enabled = !protected
-                    )
-                }
-            },
-            confirmButton = {
-                TextButton(onClick = { onSelect(null) }) { Text("Tutup") }
-            },
-            dismissButton = null
-        )
-    }
-}
-
-@Composable
-private fun ProcessRow(
-    info: ProcessInfo,
-    isLooping: Boolean,
-    onClick: () -> Unit
-) {
-    val colors = LocalMotoColors.current
-    val protected = ShizukuManager.isProtected(info.name)
-    val isTarget = info.name == ShizukuManager.TARGET_PACKAGE
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp, vertical = 10.dp)
-    ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            if (protected) {
-                Icon(
-                    imageVector = Icons.Filled.Lock,
-                    contentDescription = "Terkunci",
-                    tint = colors.warnText,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .padding(end = 4.dp)
-                )
-            }
-            if (isTarget) {
-                Icon(
-                    imageVector = Icons.Filled.Shield,
-                    contentDescription = "MediaProvider",
-                    tint = if (isLooping) Color(0xFFFF8A80) else GreenAccent,
-                    modifier = Modifier
-                        .size(18.dp)
-                        .padding(end = 4.dp)
-                )
-            }
-            Text(
-                text = info.name,
-                fontWeight = if (isTarget) FontWeight.Bold else FontWeight.Normal,
-                fontSize = 15.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = "${info.cpu.toInt()}%",
-                fontFamily = RedHatMonoFontFamily,
-                fontWeight = FontWeight.Bold,
-                fontSize = 15.sp
-            )
-        }
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(
-                text = if (protected) {
-                    "Terkunci — tidak bisa dihentikan"
-                } else {
-                    workLabel(info.cpu)
-                },
-                color = if (protected) colors.warnText else colors.mutedText,
-                fontSize = 12.sp,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                text = "PID ${info.pid} • ${formatMem(info.memKb)}",
-                color = colors.mutedText,
-                fontSize = 12.sp
-            )
-            if (isTarget && isLooping) {
-                Text(
-                    text = "  MUTER!",
-                    color = Color(0xFFFF8A80),
-                    fontWeight = FontWeight.Bold,
-                    fontSize = 12.sp
-                )
-            }
-        }
-        Spacer(modifier = Modifier.height(4.dp))
-        LinearProgressIndicator(
-            progress = (info.cpu / 100f).coerceIn(0f, 1f),
-            modifier = Modifier.fillMaxWidth(),
-            color = if (isTarget && isLooping) Color(0xFFFF8A80) else GreenAccent,
-            trackColor = colors.mutedText.copy(alpha = 0.3f)
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            modifier = Modifier.padding(horizontal = 14.dp)
         )
     }
 }
