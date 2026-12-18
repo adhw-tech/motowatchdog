@@ -9,7 +9,6 @@ import android.net.Uri
 import android.os.PowerManager
 import android.provider.Settings
 import android.util.Log
-import android.widget.Toast
 import androidx.core.app.NotificationCompat
 import androidx.core.content.ContextCompat
 import androidx.lifecycle.AndroidViewModel
@@ -19,6 +18,7 @@ import com.adit.motowatchdog.data.IsolatedFile
 import com.adit.motowatchdog.data.MediaFile
 import com.adit.motowatchdog.data.SettingsStore
 import com.adit.motowatchdog.data.WatchRepository
+import com.adit.motowatchdog.data.WatchSettings
 import com.adit.motowatchdog.data.WatchStatus
 import com.adit.motowatchdog.service.WatchdogService
 import com.adit.motowatchdog.shizuku.ShizukuManager
@@ -37,6 +37,9 @@ import kotlinx.coroutines.withContext
 /** ID notifikasi "File diisolasi" (V2-3). */
 private const val NOTIF_ISOLATED_ID = 1001
 
+/** Kabar singkat dalam aplikasi; id membedakan pesan yang teksnya sama. */
+data class ToastMessage(val id: Long, val text: String)
+
 class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val repo = WatchRepository.get(application)
@@ -54,6 +57,20 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     val darkTheme: StateFlow<Boolean> = SettingsStore.darkThemeFlow(application)
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), true)
 
+    /** Pengaturan penjaga V2-6; service membaca nilai yang sama tiap siklus. */
+    val watchSettings: StateFlow<WatchSettings> =
+        SettingsStore.watchSettingsFlow(application)
+            .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), WatchSettings())
+
+    private val _toast = MutableStateFlow<ToastMessage?>(null)
+    val toast: StateFlow<ToastMessage?> = _toast.asStateFlow()
+
+    fun clearToast(id: Long) {
+        if (_toast.value?.id == id) {
+            _toast.value = null
+        }
+    }
+
     // ---- Task Manager (V2-2, PRD §4.5) ----
     private val _processes = MutableStateFlow<List<ProcessInfo>>(emptyList())
     val processes: StateFlow<List<ProcessInfo>> = _processes.asStateFlow()
@@ -66,10 +83,6 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
 
     private val _selectedProcess = MutableStateFlow<ProcessInfo?>(null)
     val selectedProcess: StateFlow<ProcessInfo?> = _selectedProcess.asStateFlow()
-
-    /** Thread dengan CPU total terbesar dari proses yang dipilih (untuk detail). */
-    private val _hottestThread = MutableStateFlow<String?>(null)
-    val hottestThread: StateFlow<String?> = _hottestThread.asStateFlow()
 
     /**
      * Snapshot proses terakhir (V2-5): CPU sesaat dihitung dari selisih
@@ -152,24 +165,9 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
         return result
     }
 
-    /** Pilih satu proses untuk dilihat detailnya (dan di-terminate). */
+    /** Pilih satu proses untuk tombol tahan-hentikan di Task Manager. */
     fun selectProcess(info: ProcessInfo?) {
         _selectedProcess.value = info
-        _hottestThread.value = null
-        if (info != null) {
-            viewModelScope.launch {
-                val threads = withContext(Dispatchers.IO) {
-                    ShizukuManager.readThreadStats(info.pid)
-                }
-                val hottest = threads?.maxByOrNull { it.ticks }
-                _hottestThread.value = if (hottest != null) {
-                    val seconds = hottest.ticks / 100
-                    "${hottest.name} — total $seconds dtk CPU"
-                } else {
-                    "—"
-                }
-            }
-        }
     }
 
     /**
@@ -196,6 +194,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 if (ok) "Aku matikan manual dari Task Manager: ${info.name} (PID ${info.pid})"
                 else "Gagal mematikan: ${info.name} (PID ${info.pid})"
             )
+            toast(
+                if (ok) {
+                    "Proses ${info.name} sudah aku hentikan."
+                } else {
+                    "Aku gagal menghentikan ${info.name} — coba lagi."
+                }
+            )
             _selectedProcess.value = null
             loadProcesses()
         }
@@ -214,6 +219,13 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
                 statusNow.temp ?: 0f,
                 if (ok) "Dihentikan manual (tombol Hentikan Sekarang)"
                 else "Gagal menghentikan manual — perintah tidak jalan"
+            )
+            toast(
+                if (ok) {
+                    "MediaProvider sudah aku hentikan."
+                } else {
+                    "Aku gagal menghentikan MediaProvider — coba lagi."
+                }
             )
         }
     }
@@ -368,7 +380,7 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     private fun toast(message: String) {
-        Toast.makeText(getApplication(), message, Toast.LENGTH_LONG).show()
+        _toast.value = ToastMessage(System.nanoTime(), message)
     }
 
     /** Notifikasi setelah file diamankan. */
@@ -419,6 +431,36 @@ class MainViewModel(application: Application) : AndroidViewModel(application) {
     fun setDarkTheme(dark: Boolean) {
         viewModelScope.launch {
             SettingsStore.setDarkTheme(getApplication(), dark)
+        }
+    }
+
+    fun setPatternRecognition(enabled: Boolean) {
+        viewModelScope.launch {
+            SettingsStore.setPatternRecognition(getApplication(), enabled)
+        }
+    }
+
+    fun setAutoStop(enabled: Boolean) {
+        viewModelScope.launch {
+            SettingsStore.setAutoStop(getApplication(), enabled)
+        }
+    }
+
+    fun setCpuThreshold(threshold: Int) {
+        viewModelScope.launch {
+            SettingsStore.setCpuThreshold(getApplication(), threshold)
+        }
+    }
+
+    fun setCheckIntervalSec(seconds: Int) {
+        viewModelScope.launch {
+            SettingsStore.setCheckIntervalSec(getApplication(), seconds)
+        }
+    }
+
+    fun setStickyNotifications(enabled: Boolean) {
+        viewModelScope.launch {
+            SettingsStore.setStickyNotifications(getApplication(), enabled)
         }
     }
 
