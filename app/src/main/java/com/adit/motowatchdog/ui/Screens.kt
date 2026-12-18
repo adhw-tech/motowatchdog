@@ -1424,7 +1424,7 @@ fun SettingsScreen(
                         modifier = Modifier.padding(top = 8.dp)
                     )
                     Text(
-                        text = "MotoWatchdog 2.0-v2-6",
+                        text = "MotoWatchdog 2.0-v2-6.1",
                         color = colors.dim,
                         fontFamily = RedHatMonoFontFamily,
                         fontSize = 11.5.sp,
